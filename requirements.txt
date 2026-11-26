@@ -1,0 +1,22 @@
+# FoundIt – Campus Lost & Found Platform
+# Track P: Django + PostgreSQL
+# ----------------------------------------
+# Install with:  pip install -r requirements.txt
+
+# Core framework
+Django==6.1.2
+
+# PostgreSQL adapter – psycopg v3 (binary, no system libpq needed)
+psycopg[binary]==3.3.6
+
+# Image handling – resize & EXIF stripping
+Pillow==12.3.0
+
+# Django async support
+asgiref==3.12.1
+
+# SQL formatting (used internally by Django ORM)
+sqlparse==0.6.0
+
+# Timezone data for Windows
+tzdata==2026.5

@@ -1,0 +1,9 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('claim/<int:item_id>/', views.submit_claim_view, name='submit_claim'),
+    path('security/queue/', views.security_queue_view, name='security_queue'),
+    path('security/claim/<int:claim_id>/review/', views.review_claim_view, name='review_claim'),
+    path('security/handover/<int:handover_id>/verify/', views.verify_handover_otp_view, name='verify_handover_otp'),
+]

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Match Suggestions - FoundIt{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <nav class="text-xs text-slate-500 mb-1">
+                <a href="{% url 'board' %}" class="hover:text-indigo-600">Public Board</a>
+                <span>&rsaquo;</span>
+                <a href="{% url 'item_detail' item.id %}" class="hover:text-indigo-600">{{ item.title }}</a>
+                <span>&rsaquo;</span>
+                <span class="text-slate-800 font-medium">Matches</span>
+            </nav>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Proximity Match Suggestions</h1>
+            <p class="text-xs text-slate-500">Automated multi-attribute matching across campus reports.</p>
+        </div>
+
+        <a href="{% url 'board' %}" class="inline-block px-3 py-1.5 text-xs font-semibold text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-100 transition self-start sm:self-auto">
+            &larr; Back to Board
+        </a>
+    </div>
+
+    <!-- Target Item Banner -->
+    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Your Report</span>
+            <h2 class="text-base font-bold text-slate-900">{{ item.title }}</h2>
+            <p class="text-xs text-slate-600">
+                {{ item.category.icon }} {{ item.category.name }} &bull; 📍 {{ item.location.name }} &bull; 📅 {{ item.date_lost_or_found|date:"M d, Y" }}
+            </p>
+        </div>
+        <span class="px-3 py-1 text-xs font-bold rounded-full
+            {% if item.item_type == 'found' %} bg-emerald-100 text-emerald-800 {% else %} bg-rose-100 text-rose-800 {% endif %} self-start sm:self-auto">
+            {{ item.get_item_type_display }}
+        </span>
+    </div>
+
+    <!-- Match Results -->
+    {% if matches %}
+        <div class="space-y-4">
+            <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                We found {{ matches|length }} candidate match(es):
+            </h3>
+
+            {% for match in matches %}
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:shadow-md transition">
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2.5 py-0.5 rounded text-xs font-bold
+                                {% if match.confidence == 'High' %} bg-emerald-100 text-emerald-800 border border-emerald-300
+                                {% elif match.confidence == 'Medium' %} bg-amber-100 text-amber-800 border border-amber-300
+                                {% else %} bg-slate-100 text-slate-700 {% endif %}">
+                                {{ match.confidence }} Match ({{ match.score }}% similarity)
+                            </span>
+                            <span class="text-xs text-slate-400">&bull;</span>
+                            <span class="text-xs font-medium text-slate-600">{{ match.item.get_item_type_display }}</span>
+                        </div>
+
+                        <h4 class="text-base font-bold text-slate-900">
+                            <a href="{% url 'item_detail' match.item.id %}" class="hover:text-indigo-600">
+                                {{ match.item.title }}
+                            </a>
+                        </h4>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            {% for reason in match.reasons %}
+                                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[11px] font-medium">
+                                    ✓ {{ reason }}
+                                </span>
+                            {% endfor %}
+                        </div>
+
+                        <p class="text-xs text-slate-500 line-clamp-1">
+                            📍 {{ match.item.location.name }} &bull; 📅 {{ match.item.date_lost_or_found|date:"M d, Y" }} &bull; "{{ match.item.description|truncatechars:60 }}"
+                        </p>
+                    </div>
+
+                    <div class="flex sm:flex-col gap-2 w-full sm:w-auto">
+                        <a href="{% url 'item_detail' match.item.id %}" class="text-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex-1 sm:flex-none">
+                            View Candidate
+                        </a>
+                        {% if match.item.item_type == 'found' %}
+                            <a href="{% url 'submit_claim' match.item.id %}" class="text-center px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-semibold rounded-lg transition flex-1 sm:flex-none">
+                                Claim This
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-xl border border-slate-200 p-12 text-center">
+            <span class="text-4xl block mb-2">🔍</span>
+            <h3 class="text-base font-bold text-slate-800">No matching reports yet</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-4">
+                Our proximity engine checks across category, location, and keywords. As soon as another student reports a corresponding item, it will show up here.
+            </p>
+            <a href="{% url 'board' %}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                Return to Public Board
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

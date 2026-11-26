@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}My Activity &amp; Claims - FoundIt{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Header -->
+    <div class="border-b border-slate-200 pb-4">
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">My Activity &amp; Handover OTPs</h1>
+        <p class="text-xs text-slate-500">Track your reported items and active ownership verification claims.</p>
+    </div>
+
+    <!-- Active Claims & Pickup OTPs Section -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+                <span>🔑</span>
+                <span>My Claims &amp; Handover Pickup OTPs</span>
+            </h2>
+            <span class="text-xs text-slate-500">{{ my_claims.count }} total</span>
+        </div>
+
+        {% if my_claims %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for claim in my_claims %}
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded
+                                    {% if claim.status == 'APPROVED' %} bg-emerald-100 text-emerald-800 border border-emerald-300
+                                    {% elif claim.status == 'PENDING' %} bg-amber-100 text-amber-800 border border-amber-300
+                                    {% elif claim.status == 'COMPLETED' %} bg-indigo-100 text-indigo-800
+                                    {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                                    {{ claim.get_status_display }}
+                                </span>
+                                <span class="text-[11px] text-slate-400">Claim #{{ claim.id }} &bull; {{ claim.created_at|date:"M d, Y" }}</span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-base mb-1">
+                                <a href="{% url 'item_detail' claim.item.id %}" class="hover:text-indigo-600">
+                                    {{ claim.item.title }}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-500">
+                                Location: {{ claim.item.location.name }} &bull; Category: {{ claim.item.category.name }}
+                            </p>
+
+                            <div class="mt-3 bg-slate-50 rounded-lg p-2.5 text-xs text-slate-700">
+                                <span class="font-semibold text-slate-500">Your Answer:</span>
+                                <span>"{{ claim.submitted_answer }}"</span>
+                            </div>
+                        </div>
+
+                        <!-- Approved OTP Handover Block -->
+                        {% if claim.status == 'APPROVED' and claim.handover %}
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center space-y-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
+                                    Ready for Pickup! Present This OTP:
+                                </span>
+                                <div class="text-3xl font-extrabold tracking-widest text-emerald-700 font-mono py-1">
+                                    {{ claim.handover.otp_code }}
+                                </div>
+                                <p class="text-xs text-emerald-800">
+                                    📍 <strong>Custody Desk:</strong> {{ claim.handover.custody_location }}
+                                </p>
+                                <p class="text-[11px] text-emerald-600">
+                                    Bring your student/staff ID. Security will enter this OTP to release your item.
+                                </p>
+                            </div>
+                        {% elif claim.status == 'PENDING' %}
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
+                                ⏳ Campus security is currently evaluating your response against the reporter's private details.
+                            </div>
+                        {% elif claim.status == 'COMPLETED' %}
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-800">
+                                ✅ Item officially returned and custody chain closed on {{ claim.handover.handed_over_at|date:"M d, Y" }}.
+                            </div>
+                        {% elif claim.status == 'REJECTED' %}
+                            <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-800">
+                                ❌ Verification details did not match. {% if claim.reviewer_notes %}Notes: {{ claim.reviewer_notes }}{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+                You haven't claimed any items yet. If you see something you lost, open its detail page and answer the challenge!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- My Reports Section -->
+    <div class="space-y-4 pt-6 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+                <span>📋</span>
+                <span>My Reported Items</span>
+            </h2>
+            <a href="{% url 'report_item' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                + Report New Item
+            </a>
+        </div>
+
+        {% if my_reports %}
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
+                {% for item in my_reports %}
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded
+                                    {% if item.item_type == 'found' %} bg-emerald-100 text-emerald-800 {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                                    {{ item.get_item_type_display }}
+                                </span>
+                                <span class="text-xs text-slate-500">&bull; {{ item.category.icon }} {{ item.category.name }}</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-sm">
+                                <a href="{% url 'item_detail' item.id %}" class="hover:text-indigo-600">{{ item.title }}</a>
+                            </h3>
+
+                            <p class="text-xs text-slate-500">
+                                📍 {{ item.location.name }} &bull; 📅 Incident: {{ item.date_lost_or_found|date:"M d, Y" }}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center space-x-3 self-end sm:self-center">
+                            <a href="{% url 'item_matches' item.id %}" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition border border-indigo-200">
+                                🎯 Check Matches
+                            </a>
+                            <a href="{% url 'item_detail' item.id %}" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+                You haven't reported any lost or found items yet.
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
