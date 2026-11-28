@@ -2,138 +2,186 @@
 
 {% block title %}My Activity &amp; Claims - FoundIt{% endblock %}
 
+{% block breadcrumb %}My Activity &amp; OTPs{% endblock %}
+
 {% block content %}
-<div class="space-y-8">
+<div class="space-y-6">
+
+    <!-- sidebar-06 Top 3-Column Summary Cards -->
+    <section class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-border bg-muted/40 p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>Ownership Claims</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+                <div class="text-2xl font-bold tracking-tight text-foreground">{{ my_claims.count }}</div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Verification requests &amp; handover OTPs</p>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-muted/40 p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>Items Reported</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+                <div class="text-2xl font-bold tracking-tight text-foreground">{{ my_reports.count }}</div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">Lost &amp; found submissions by {{ user.username }}</p>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-muted/40 p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>Campus Identity</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+                <div class="text-lg font-bold tracking-tight text-foreground truncate">{{ user.campus_id|default:user.username }}</div>
+                <p class="text-[11px] text-muted-foreground mt-0.5">{{ user.get_role_display }}</p>
+            </div>
+        </div>
+    </section>
 
     <!-- Header -->
-    <div class="border-b border-slate-200 pb-4">
-        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">My Activity &amp; Handover OTPs</h1>
-        <p class="text-xs text-slate-500">Track your reported items and active ownership verification claims.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-foreground">My Activity &amp; Handover OTPs</h1>
+            <p class="text-xs text-muted-foreground mt-0.5">Track your reported items, active ownership verification claims, and pickup codes.</p>
+        </div>
+        <a href="{% url 'report_item' %}" class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition self-start sm:self-auto">
+            <span>+ Report New Item</span>
+        </a>
     </div>
 
     <!-- Active Claims & Pickup OTPs Section -->
-    <div class="space-y-4">
+    <section class="space-y-4">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
-                <span>🔑</span>
+            <h2 class="text-base font-semibold text-foreground flex items-center gap-2">
+                <svg class="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span>My Claims &amp; Handover Pickup OTPs</span>
             </h2>
-            <span class="text-xs text-slate-500">{{ my_claims.count }} total</span>
+            <span class="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{{ my_claims.count }} total</span>
         </div>
 
         {% if my_claims %}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {% for claim in my_claims %}
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-semibold px-2 py-0.5 rounded
-                                    {% if claim.status == 'APPROVED' %} bg-emerald-100 text-emerald-800 border border-emerald-300
-                                    {% elif claim.status == 'PENDING' %} bg-amber-100 text-amber-800 border border-amber-300
-                                    {% elif claim.status == 'COMPLETED' %} bg-indigo-100 text-indigo-800
-                                    {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                    <div class="rounded-xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold
+                                    {% if claim.status == 'APPROVED' %} bg-emerald-100 text-emerald-900 border border-emerald-200
+                                    {% elif claim.status == 'PENDING' %} bg-amber-100 text-amber-900 border border-amber-200
+                                    {% elif claim.status == 'COMPLETED' %} bg-indigo-100 text-indigo-900 border border-indigo-200
+                                    {% else %} bg-rose-100 text-rose-900 border border-rose-200 {% endif %}">
                                     {{ claim.get_status_display }}
                                 </span>
-                                <span class="text-[11px] text-slate-400">Claim #{{ claim.id }} &bull; {{ claim.created_at|date:"M d, Y" }}</span>
+                                <span class="text-[11px] text-muted-foreground">Claim #{{ claim.id }} &middot; {{ claim.created_at|date:"M d, Y" }}</span>
                             </div>
 
-                            <h3 class="font-bold text-slate-900 text-base mb-1">
-                                <a href="{% url 'item_detail' claim.item.id %}" class="hover:text-indigo-600">
-                                    {{ claim.item.title }}
-                                </a>
-                            </h3>
+                            <div>
+                                <h3 class="font-semibold text-foreground text-base">
+                                    <a href="{% url 'item_detail' claim.item.id %}" class="hover:underline underline-offset-4">
+                                        {{ claim.item.title }}
+                                    </a>
+                                </h3>
+                                <p class="text-xs text-muted-foreground mt-0.5">
+                                    {{ claim.item.location.name }} &middot; {{ claim.item.category.name }}
+                                </p>
+                            </div>
 
-                            <p class="text-xs text-slate-500">
-                                Location: {{ claim.item.location.name }} &bull; Category: {{ claim.item.category.name }}
-                            </p>
-
-                            <div class="mt-3 bg-slate-50 rounded-lg p-2.5 text-xs text-slate-700">
-                                <span class="font-semibold text-slate-500">Your Answer:</span>
-                                <span>"{{ claim.submitted_answer }}"</span>
+                            <div class="rounded-lg border border-border bg-muted/50 p-3 text-xs text-foreground">
+                                <span class="font-medium text-muted-foreground">Your Answer:</span>
+                                <span>&ldquo;{{ claim.submitted_answer }}&rdquo;</span>
                             </div>
                         </div>
 
-                        <!-- Approved OTP Handover Block -->
                         {% if claim.status == 'APPROVED' and claim.handover %}
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center space-y-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
-                                    Ready for Pickup! Present This OTP:
+                            <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-center space-y-2">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 block">
+                                    Ready for Pickup &middot; Present This OTP
                                 </span>
-                                <div class="text-3xl font-extrabold tracking-widest text-emerald-700 font-mono py-1">
-                                    {{ claim.handover.otp_code }}
+                                <div class="flex items-center justify-center gap-2">
+                                    <span class="text-3xl font-extrabold tracking-widest text-emerald-800 font-mono">
+                                        {{ claim.handover.otp_code }}
+                                    </span>
+                                    <button type="button"
+                                            onclick="navigator.clipboard?.writeText('{{ claim.handover.otp_code }}'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500)"
+                                            class="rounded border border-emerald-300 bg-white px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 transition">
+                                        Copy
+                                    </button>
                                 </div>
-                                <p class="text-xs text-emerald-800">
-                                    📍 <strong>Custody Desk:</strong> {{ claim.handover.custody_location }}
+                                <p class="text-xs text-emerald-900">
+                                    <strong>Custody Desk:</strong> {{ claim.handover.custody_location }}
                                 </p>
-                                <p class="text-[11px] text-emerald-600">
-                                    Bring your student/staff ID. Security will enter this OTP to release your item.
+                                <p class="text-[11px] text-emerald-700">
+                                    Bring your student/staff ID. Security will verify this OTP to release your item.
                                 </p>
                             </div>
                         {% elif claim.status == 'PENDING' %}
-                            <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                                ⏳ Campus security is currently evaluating your response against the reporter's private details.
+                            <div class="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-900">
+                                Campus security is evaluating your response against the finder&apos;s private details.
                             </div>
                         {% elif claim.status == 'COMPLETED' %}
-                            <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-800">
-                                ✅ Item officially returned and custody chain closed on {{ claim.handover.handed_over_at|date:"M d, Y" }}.
+                            <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-xs text-indigo-900">
+                                Item returned and custody chain closed on {{ claim.handover.handed_over_at|date:"M d, Y" }}.
                             </div>
                         {% elif claim.status == 'REJECTED' %}
-                            <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-xs text-rose-800">
-                                ❌ Verification details did not match. {% if claim.reviewer_notes %}Notes: {{ claim.reviewer_notes }}{% endif %}
+                            <div class="rounded-lg border border-rose-200 bg-rose-50/60 p-3 text-xs text-rose-900">
+                                Verification details did not match. {% if claim.reviewer_notes %}Notes: {{ claim.reviewer_notes }}{% endif %}
                             </div>
                         {% endif %}
                     </div>
                 {% endfor %}
             </div>
         {% else %}
-            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-                You haven't claimed any items yet. If you see something you lost, open its detail page and answer the challenge!
+            <div class="rounded-xl border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
+                You haven&apos;t claimed any items yet. Open any found item listing on the Public Board to answer its ownership challenge.
             </div>
         {% endif %}
-    </div>
+    </section>
 
     <!-- My Reports Section -->
-    <div class="space-y-4 pt-6 border-t border-slate-200">
+    <section class="space-y-4 pt-6 border-t border-border">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
-                <span>📋</span>
+            <h2 class="text-base font-semibold text-foreground flex items-center gap-2">
+                <svg class="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>My Reported Items</span>
             </h2>
-            <a href="{% url 'report_item' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
-                + Report New Item
-            </a>
+            <span class="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{{ my_reports.count }} total</span>
         </div>
 
         {% if my_reports %}
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
+            <div class="rounded-xl border border-border bg-card shadow-xs overflow-hidden divide-y divide-border">
                 {% for item in my_reports %}
-                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <div class="flex items-center space-x-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded
-                                    {% if item.item_type == 'found' %} bg-emerald-100 text-emerald-800 {% else %} bg-rose-100 text-rose-800 {% endif %}">
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-muted/30 transition">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 text-[11px] font-semibold rounded
+                                    {% if item.item_type == 'found' %} bg-emerald-100 text-emerald-900 {% else %} bg-rose-100 text-rose-900 {% endif %}">
                                     {{ item.get_item_type_display }}
                                 </span>
-                                <span class="text-xs text-slate-500">&bull; {{ item.category.icon }} {{ item.category.name }}</span>
-                                <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                <span class="text-xs text-muted-foreground">{{ item.category.icon }} {{ item.category.name }}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground font-medium">
                                     {{ item.get_status_display }}
                                 </span>
                             </div>
 
-                            <h3 class="font-bold text-slate-900 text-sm">
-                                <a href="{% url 'item_detail' item.id %}" class="hover:text-indigo-600">{{ item.title }}</a>
+                            <h3 class="font-semibold text-foreground text-sm">
+                                <a href="{% url 'item_detail' item.id %}" class="hover:underline underline-offset-4">{{ item.title }}</a>
                             </h3>
 
-                            <p class="text-xs text-slate-500">
-                                📍 {{ item.location.name }} &bull; 📅 Incident: {{ item.date_lost_or_found|date:"M d, Y" }}
+                            <p class="text-xs text-muted-foreground">
+                                {{ item.location.name }} &middot; Incident: {{ item.date_lost_or_found|date:"M d, Y" }}
                             </p>
                         </div>
 
-                        <div class="flex items-center space-x-3 self-end sm:self-center">
-                            <a href="{% url 'item_matches' item.id %}" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition border border-indigo-200">
-                                🎯 Check Matches
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <a href="{% url 'item_matches' item.id %}" class="inline-flex items-center gap-1 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground shadow-xs hover:bg-accent transition">
+                                Check Matches
                             </a>
-                            <a href="{% url 'item_detail' item.id %}" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">
+                            <a href="{% url 'item_detail' item.id %}" class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition">
                                 View
                             </a>
                         </div>
@@ -141,11 +189,11 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-                You haven't reported any lost or found items yet.
+            <div class="rounded-xl border border-dashed border-border bg-card p-8 text-center text-xs text-muted-foreground">
+                You haven&apos;t reported any lost or found items yet.
             </div>
         {% endif %}
-    </div>
+    </section>
 
 </div>
 {% endblock %}
