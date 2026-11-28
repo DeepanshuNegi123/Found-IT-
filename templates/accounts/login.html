@@ -2,39 +2,254 @@
 
 {% block title %}Sign In - FoundIt{% endblock %}
 
-{% block content %}
-<div class="max-w-md mx-auto">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6">
-        <div class="text-center">
-            <span class="text-4xl block mb-2">🎓</span>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Campus Sign In</h1>
-            <p class="text-xs text-slate-500 mt-1">Sign in with your campus account credentials.</p>
+{% block shell %}
+<div class="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+    <div class="w-full max-w-sm md:max-w-4xl space-y-4">
+
+        <!-- Top Back Navigation -->
+        <div class="flex items-center justify-between px-1">
+            <a href="{% url 'board' %}" class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>Back to Public Board</span>
+            </a>
+            <a href="{% url 'board' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <span class="flex h-5 w-5 items-center justify-center rounded bg-primary text-primary-foreground">
+                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </span>
+                <span>FoundIt</span>
+            </a>
         </div>
 
-        <form method="POST" class="space-y-4">
-            {% csrf_token %}
+        <!-- shadcn login-04 Split Card -->
+        <div class="flex flex-col gap-6">
+            <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
+                <div class="grid p-0 md:grid-cols-2">
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
-                <input type="text" name="username" required
-                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-800 text-sm">
+                    <!-- Left Column: LoginForm -->
+                    <form method="POST" class="p-6 md:p-8 flex flex-col justify-center" id="loginForm">
+                        {% csrf_token %}
+
+                        <div class="flex flex-col gap-6">
+                            <!-- Header -->
+                            <div class="flex flex-col items-center text-center gap-1.5">
+                                <h1 class="text-2xl font-bold tracking-tight text-foreground">Welcome back</h1>
+                                <p class="text-sm text-muted-foreground text-balance">
+                                    Login to your FoundIt campus account
+                                </p>
+                            </div>
+
+                            <!-- Flash Messages / Errors -->
+                            {% if messages %}
+                                <div class="space-y-2">
+                                    {% for message in messages %}
+                                        <div class="flex items-center gap-2 rounded-md border px-3 py-2.5 text-xs font-medium
+                                            {% if message.tags == 'error' %} border-rose-200 bg-rose-50 text-rose-800
+                                            {% elif message.tags == 'success' %} border-emerald-200 bg-emerald-50 text-emerald-800
+                                            {% else %} border-border bg-muted text-foreground {% endif %}">
+                                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                                            </svg>
+                                            <span>{{ message }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Username Field -->
+                            <div class="grid gap-2">
+                                <label for="id_username" class="text-sm font-medium leading-none text-foreground">
+                                    Username
+                                </label>
+                                <input id="id_username"
+                                       type="text"
+                                       name="username"
+                                       required
+                                       autocomplete="username"
+                                       autofocus
+                                       placeholder="alice or officer_smith"
+                                       class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                            </div>
+
+                            <!-- Password Field -->
+                            <div class="grid gap-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="id_password" class="text-sm font-medium leading-none text-foreground">
+                                        Password
+                                    </label>
+                                    <span class="text-xs text-muted-foreground">Campus credentials</span>
+                                </div>
+                                <div class="relative">
+                                    <input id="id_password"
+                                           type="password"
+                                           name="password"
+                                           required
+                                           autocomplete="current-password"
+                                           placeholder="••••••••"
+                                           class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 pr-9 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                                    <button type="button"
+                                            onclick="togglePasswordVisibility()"
+                                            aria-label="Toggle password visibility"
+                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition">
+                                        <svg id="eyeIconOpen" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                        <svg id="eyeIconClosed" class="h-4 w-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="m15 18-.722-3.25"/>
+                                            <path d="M2 8a10.645 10.645 0 0 0 20 0"/>
+                                            <path d="m20 15-1.726-2.05"/>
+                                            <path d="m4 15 1.726-2.05"/>
+                                            <path d="m9 18 .722-3.25"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Primary Submit Button -->
+                            <button type="submit"
+                                    class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                Login
+                            </button>
+
+                            <!-- Divider -->
+                            <div class="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+                                <span class="relative z-10 bg-card px-2 text-muted-foreground">
+                                    Or quick fill demo account
+                                </span>
+                            </div>
+
+                            <!-- Quick Demo Role Fill Buttons (shadcn social button row style) -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <button type="button"
+                                        onclick="fillDemoCredentials('alice', 'password123')"
+                                        class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground">
+                                    <svg class="h-3.5 w-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                    </svg>
+                                    <span>Student (alice)</span>
+                                </button>
+                                <button type="button"
+                                        onclick="fillDemoCredentials('officer_smith', 'password123')"
+                                        class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground">
+                                    <svg class="h-3.5 w-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                    <span>Security Desk</span>
+                                </button>
+                            </div>
+
+                            <!-- Register Link -->
+                            <div class="text-center text-sm text-muted-foreground">
+                                Don&apos;t have an account?
+                                <a href="{% url 'register' %}" class="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                                    Sign up
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Right Column: Visual Showcase Panel (md:block) -->
+                    <div class="relative hidden bg-zinc-950 text-zinc-50 md:flex flex-col justify-between p-8 overflow-hidden">
+                        <!-- Subtle Grid Pattern -->
+                        <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+                        <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
+                        <div class="absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
+
+                        <!-- Top Brand Badge -->
+                        <div class="relative z-10 flex items-center justify-between">
+                            <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 text-xs font-medium text-zinc-200 backdrop-blur">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                Verified Campus Custody
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-400">OTP-SECURED</span>
+                        </div>
+
+                        <!-- Center Custody Chain Graphic Card -->
+                        <div class="relative z-10 my-auto space-y-4 py-6">
+                            <div class="rounded-xl border border-zinc-800 bg-zinc-900/90 p-5 shadow-2xl backdrop-blur space-y-4">
+                                <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-800 text-emerald-400">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <p class="text-xs font-semibold text-zinc-100">Zero-Leak Verification</p>
+                                            <p class="text-[11px] text-zinc-400">Private traits hidden until claimed</p>
+                                        </div>
+                                    </div>
+                                    <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">Active</span>
+                                </div>
+
+                                <!-- 3-Step Custody Pipeline -->
+                                <div class="space-y-2.5 text-xs">
+                                    <div class="flex items-center gap-3 rounded-lg bg-zinc-950/70 px-3 py-2 border border-zinc-800/80">
+                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-200">1</span>
+                                        <span class="text-zinc-300">Proximity matching links lost &amp; found items</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 rounded-lg bg-zinc-950/70 px-3 py-2 border border-zinc-800/80">
+                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-200">2</span>
+                                        <span class="text-zinc-300">Campus security validates hidden trait answer</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 rounded-lg bg-zinc-950/70 px-3 py-2 border border-zinc-800/80">
+                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-400">3</span>
+                                        <span class="text-zinc-200 font-medium">6-digit OTP authorizes physical handover</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Caption -->
+                        <div class="relative z-10 space-y-1">
+                            <blockquote class="text-xs leading-relaxed text-zinc-300">
+                                &ldquo;Every returned laptop, wallet, and ID card follows a tamper-evident verification and custody trail.&rdquo;
+                            </blockquote>
+                            <p class="text-[11px] text-zinc-500">FoundIt &bull; Campus Security &amp; Student Services</p>
+                        </div>
+                    </div>
+
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                <input type="password" name="password" required
-                       class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-800 text-sm">
-            </div>
-
-            <button type="submit" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-sm transition text-sm">
-                Sign In
-            </button>
-        </form>
-
-        <div class="text-center pt-4 border-t border-slate-100 text-xs text-slate-500">
-            Don't have an account yet?
-            <a href="{% url 'register' %}" class="font-semibold text-indigo-600 hover:underline">Register here</a>
+            <!-- Outside Card Terms / Footer Note -->
+            <p class="px-6 text-center text-xs text-muted-foreground text-balance">
+                By signing in, you agree to campus lost-and-found verification policies and supervised custody guidelines.
+            </p>
         </div>
+
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePasswordVisibility() {
+    const input = document.getElementById('id_password');
+    const eyeOpen = document.getElementById('eyeIconOpen');
+    const eyeClosed = document.getElementById('eyeIconClosed');
+    if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+    } else {
+        input.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+    }
+}
+
+function fillDemoCredentials(username, password) {
+    const userInput = document.getElementById('id_username');
+    const passInput = document.getElementById('id_password');
+    userInput.value = username;
+    passInput.value = password;
+    userInput.focus();
+}
+</script>
 {% endblock %}

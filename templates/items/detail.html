@@ -2,141 +2,184 @@
 
 {% block title %}{{ item.title }} - FoundIt{% endblock %}
 
+{% block breadcrumb %}{{ item.title }}{% endblock %}
+
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">
 
     <!-- Breadcrumb -->
-    <nav class="text-xs text-slate-500 flex items-center space-x-2">
-        <a href="{% url 'board' %}" class="hover:text-indigo-600">Public Board</a>
-        <span>&rsaquo;</span>
-        <span class="text-slate-800 font-medium">{{ item.title }}</span>
+    <nav class="text-xs text-muted-foreground flex items-center gap-2">
+        <a href="{% url 'board' %}" class="hover:text-foreground transition">Public Board</a>
+        <span>/</span>
+        <span class="text-foreground font-medium truncate">{{ item.title }}</span>
     </nav>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
         <div class="grid grid-cols-1 md:grid-cols-2">
 
-            <!-- Media Section -->
-            <div class="bg-slate-100 flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-slate-200 min-h-[320px]">
+            <!-- Media + shadcn Attachment Section -->
+            <div class="bg-muted/50 flex flex-col justify-between p-6 border-b md:border-b-0 md:border-r border-border gap-4 min-h-[340px]">
+                <div class="flex-1 flex items-center justify-center">
+                    {% if item.photo %}
+                        <img src="{{ item.photo.url }}"
+                             alt="{{ item.title }}"
+                             onclick="document.getElementById('attachmentLightbox').classList.remove('hidden')"
+                             class="max-h-80 w-auto rounded-lg border border-border shadow-xs object-contain bg-background cursor-zoom-in transition hover:opacity-95">
+                    {% else %}
+                        <div class="text-center p-8 text-muted-foreground space-y-2">
+                            <span class="text-6xl block">{{ item.category.icon }}</span>
+                            <p class="text-sm font-medium text-foreground">No photo provided by reporter</p>
+                            <p class="text-xs text-muted-foreground max-w-xs mx-auto">Uploaded images have EXIF GPS metadata stripped automatically.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- shadcn Attachment Card -->
                 {% if item.photo %}
-                    <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="max-h-96 w-auto rounded-lg shadow-sm object-contain">
+                    <div class="rounded-lg border border-border bg-background p-2.5 shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <img src="{{ item.photo.url }}" alt="" class="size-10 rounded-md border border-border object-cover shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-xs font-medium text-foreground">{{ item.photo.name }}</p>
+                                <p class="text-[11px] text-muted-foreground">
+                                    Attached {{ item.created_at|date:"M d, Y" }} &middot; EXIF Stripped
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button"
+                                        onclick="document.getElementById('attachmentLightbox').classList.remove('hidden')"
+                                        class="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:bg-accent transition">
+                                    Preview
+                                </button>
+                                <a href="{{ item.photo.url }}" download
+                                   class="rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground hover:bg-primary/90 transition">
+                                    Download
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 {% else %}
-                    <div class="text-center p-8 text-slate-400">
-                        <span class="text-6xl block mb-2">{{ item.category.icon }}</span>
-                        <p class="text-sm font-medium">No photo provided by reporter</p>
-                        <p class="text-xs text-slate-400 mt-1">Images have EXIF location data stripped automatically</p>
+                    <div class="rounded-lg border border-dashed border-border bg-background/70 px-3 py-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                            <span>0 photo attachments</span>
+                        </span>
+                        <span>{{ item.date_lost_or_found|date:"M d, Y" }}</span>
                     </div>
                 {% endif %}
             </div>
 
             <!-- Details Section -->
-            <div class="p-6 sm:p-8 flex flex-col justify-between">
-                <div>
+            <div class="p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div class="space-y-5">
                     <!-- Badges -->
-                    <div class="flex items-center space-x-2 mb-3">
+                    <div class="flex flex-wrap items-center gap-2">
                         {% if item.item_type == 'found' %}
-                            <span class="px-2.5 py-1 text-xs font-bold rounded-md bg-emerald-600 text-white">
+                            <span class="inline-flex items-center rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white">
                                 FOUND ITEM
                             </span>
                         {% else %}
-                            <span class="px-2.5 py-1 text-xs font-bold rounded-md bg-rose-600 text-white">
+                            <span class="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white">
                                 LOST ITEM
                             </span>
                         {% endif %}
 
-                        <span class="px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 text-slate-700">
+                        <span class="inline-flex items-center rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
                             {{ item.category.icon }} {{ item.category.name }}
                         </span>
 
-                        <span class="px-2 py-0.5 text-xs font-semibold rounded
-                            {% if item.status == 'REPORTED' %} bg-slate-100 text-slate-600
-                            {% elif item.status == 'CLAIM_PENDING' %} bg-amber-100 text-amber-800
-                            {% elif item.status == 'HANDOVER_READY' %} bg-emerald-100 text-emerald-800
-                            {% elif item.status == 'RESOLVED' %} bg-indigo-100 text-indigo-800
-                            {% else %} bg-slate-100 text-slate-500 {% endif %}">
+                        <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
+                            {% if item.status == 'REPORTED' %} bg-muted text-muted-foreground
+                            {% elif item.status == 'CLAIM_PENDING' %} bg-amber-100 text-amber-900
+                            {% elif item.status == 'HANDOVER_READY' %} bg-emerald-100 text-emerald-900
+                            {% elif item.status == 'RESOLVED' %} bg-indigo-100 text-indigo-900
+                            {% else %} bg-muted text-muted-foreground {% endif %}">
                             {{ item.get_status_display }}
                         </span>
                     </div>
 
-                    <h1 class="text-2xl font-extrabold text-slate-900 mb-4">{{ item.title }}</h1>
+                    <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ item.title }}</h1>
 
-                    <div class="bg-slate-50 rounded-xl p-4 text-xs space-y-2 text-slate-700 mb-6 border border-slate-100">
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Campus Location:</span>
-                            <span class="font-semibold text-slate-900">{{ item.location.name }}</span>
+                    <!-- Metadata Grid -->
+                    <dl class="rounded-lg border border-border bg-muted/40 p-4 text-xs space-y-2.5">
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-muted-foreground">Campus Location</dt>
+                            <dd class="font-medium text-foreground text-right">{{ item.location.name }}</dd>
                         </div>
                         {% if item.location_detail %}
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Specific Spot:</span>
-                            <span class="font-medium text-slate-900">{{ item.location_detail }}</span>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-muted-foreground">Specific Spot</dt>
+                            <dd class="font-medium text-foreground text-right">{{ item.location_detail }}</dd>
                         </div>
                         {% endif %}
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Incident Date:</span>
-                            <span class="font-medium text-slate-900">{{ item.date_lost_or_found|date:"F d, Y" }}</span>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-muted-foreground">Incident Date</dt>
+                            <dd class="font-medium text-foreground text-right">{{ item.date_lost_or_found|date:"F d, Y" }}</dd>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">Reported On:</span>
-                            <span class="text-slate-600">{{ item.created_at|date:"M d, Y, g:i a" }}</span>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-muted-foreground">Reported On</dt>
+                            <dd class="text-muted-foreground text-right">{{ item.created_at|date:"M d, Y, g:i a" }}</dd>
                         </div>
-                    </div>
+                    </dl>
 
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Public Description</h2>
-                        <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ item.description }}</p>
+                    <div class="space-y-1.5">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Public Description</h2>
+                        <p class="text-sm text-foreground/90 leading-relaxed whitespace-pre-line">{{ item.description }}</p>
                     </div>
                 </div>
 
                 <!-- Action Footer -->
-                <div class="mt-8 pt-6 border-t border-slate-100 space-y-3">
+                <div class="pt-5 border-t border-border space-y-3">
                     {% if item.item_type == 'found' %}
                         {% if item.status == 'REPORTED' or item.status == 'CLAIM_PENDING' %}
                             {% if user.is_authenticated and user == item.reported_by %}
-                                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-800 flex justify-between items-center">
-                                    <span>You reported this found item.</span>
-                                    <a href="{% url 'item_matches' item.id %}" class="font-semibold text-indigo-600 hover:underline">
+                                <div class="rounded-lg border border-border bg-muted/60 p-3.5 text-xs flex justify-between items-center gap-3">
+                                    <span class="text-foreground font-medium">You reported this found item.</span>
+                                    <a href="{% url 'item_matches' item.id %}" class="font-semibold text-foreground underline underline-offset-4 hover:opacity-80">
                                         View Match Suggestions &rarr;
                                     </a>
                                 </div>
                             {% else %}
-                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                                    <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wide mb-1">
-                                        🛡️ Ownership Verification Challenge
-                                    </h3>
+                                <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-4 space-y-3">
+                                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-900">
+                                        <svg class="h-4 w-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                        <span>Ownership Verification Challenge</span>
+                                    </div>
                                     {% if challenge_question %}
-                                        <p class="text-xs text-amber-800 mb-3">
+                                        <p class="text-xs text-amber-900/90 leading-relaxed">
                                             The finder recorded a hidden trait challenge:
-                                            <span class="font-semibold italic">"{{ challenge_question }}"</span>
+                                            <span class="font-semibold italic text-amber-950">"{{ challenge_question }}"</span>
                                         </p>
                                     {% else %}
-                                        <p class="text-xs text-amber-800 mb-3">
+                                        <p class="text-xs text-amber-900/90 leading-relaxed">
                                             To claim this item, you will be required to answer identifying questions before custody release.
                                         </p>
                                     {% endif %}
 
                                     {% if user.is_authenticated %}
-                                        <a href="{% url 'submit_claim' item.id %}" class="w-full inline-block text-center py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">
+                                        <a href="{% url 'submit_claim' item.id %}" class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition">
                                             Claim this Item &amp; Answer Challenge
                                         </a>
                                     {% else %}
-                                        <a href="{% url 'login' %}?next={% url 'item_detail' item.id %}" class="w-full inline-block text-center py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm rounded-lg shadow-sm transition">
+                                        <a href="{% url 'login' %}?next={% url 'item_detail' item.id %}" class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition">
                                             Sign In to Claim this Item
                                         </a>
                                     {% endif %}
                                 </div>
                             {% endif %}
                         {% else %}
-                            <div class="bg-slate-100 rounded-xl p-3 text-xs text-slate-600 text-center">
-                                This item has already reached <strong>{{ item.get_status_display }}</strong> status.
+                            <div class="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground text-center">
+                                This item has already reached <strong class="text-foreground">{{ item.get_status_display }}</strong> status.
                             </div>
                         {% endif %}
                     {% else %}
                         <!-- Lost Item Actions -->
-                        <div class="flex items-center justify-between">
-                            <a href="{% url 'item_matches' item.id %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
-                                <span>🎯</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <a href="{% url 'item_matches' item.id %}" class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-xs font-medium text-foreground shadow-xs hover:bg-accent transition">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
                                 <span>Check Automatic Matches</span>
                             </a>
-                            <span class="text-xs text-slate-400">If you found this, report it from the top bar!</span>
+                            <span class="text-xs text-muted-foreground">Found this item? Report it to trigger a match.</span>
                         </div>
                     {% endif %}
                 </div>
@@ -146,4 +189,21 @@
     </div>
 
 </div>
+
+{% if item.photo %}
+<!-- Attachment Lightbox Preview Modal -->
+<div id="attachmentLightbox"
+     onclick="if(event.target===this)this.classList.add('hidden')"
+     class="fixed inset-0 z-50 hidden flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-xs">
+    <div class="relative max-w-3xl w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 shadow-2xl space-y-2">
+        <div class="flex items-center justify-between px-2 py-1 text-xs text-zinc-300">
+            <span class="truncate font-medium">{{ item.photo.name }}</span>
+            <button type="button" onclick="document.getElementById('attachmentLightbox').classList.add('hidden')" class="rounded px-2 py-1 hover:bg-zinc-800 text-zinc-400 hover:text-white">
+                Close &times;
+            </button>
+        </div>
+        <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="max-h-[75vh] w-full rounded-lg object-contain bg-zinc-950">
+    </div>
+</div>
+{% endif %}
 {% endblock %}

@@ -2,72 +2,74 @@
 
 {% block title %}Claim Verification Challenge - FoundIt{% endblock %}
 
+{% block breadcrumb %}Ownership Verification{% endblock %}
+
 {% block content %}
 <div class="max-w-2xl mx-auto space-y-6">
 
     <!-- Breadcrumb -->
-    <nav class="text-xs text-slate-500 flex items-center space-x-2">
-        <a href="{% url 'board' %}" class="hover:text-indigo-600">Public Board</a>
-        <span>&rsaquo;</span>
-        <a href="{% url 'item_detail' item.id %}" class="hover:text-indigo-600">{{ item.title }}</a>
-        <span>&rsaquo;</span>
-        <span class="text-slate-800 font-medium">Ownership Verification</span>
+    <nav class="text-xs text-muted-foreground flex items-center gap-1.5">
+        <a href="{% url 'board' %}" class="hover:text-foreground transition">Public Board</a>
+        <span>/</span>
+        <a href="{% url 'item_detail' item.id %}" class="hover:text-foreground transition truncate max-w-[180px]">{{ item.title }}</a>
+        <span>/</span>
+        <span class="text-foreground font-medium">Ownership Verification</span>
     </nav>
 
     <!-- Header & Item Card -->
-    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-5">
-        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Claiming Found Item</span>
-        <h1 class="text-xl font-extrabold text-slate-900 mt-1">{{ item.title }}</h1>
-        <p class="text-xs text-slate-600 mt-1">
-            {{ item.category.icon }} {{ item.category.name }} &bull; Found at 📍 {{ item.location.name }} on 📅 {{ item.date_lost_or_found|date:"M d, Y" }}
+    <div class="rounded-xl border border-border bg-card p-5 shadow-xs space-y-1">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Claiming Found Item</span>
+        <h1 class="text-xl font-bold tracking-tight text-foreground">{{ item.title }}</h1>
+        <p class="text-xs text-muted-foreground">
+            {{ item.category.icon }} {{ item.category.name }} &middot; Found at {{ item.location.name }} on {{ item.date_lost_or_found|date:"M d, Y" }}
         </p>
     </div>
 
     <!-- Verification Challenge Form -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
-        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center space-x-1.5 mb-1">
-                <span>🛡️</span>
-                <span>The Finder's Verification Challenge Question:</span>
+    <div class="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-4 space-y-1.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <svg class="h-4 w-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Finder&apos;s Verification Challenge Question</span>
             </h2>
             <p class="text-sm font-semibold text-amber-950 italic">
-                "{{ challenge_question }}"
+                &ldquo;{{ challenge_question }}&rdquo;
             </p>
-            <p class="text-[11px] text-amber-700 mt-1">
-                Your answer will be reviewed confidentially by Campus Security against the finder's private records before any handover OTP is issued.
+            <p class="text-[11px] text-amber-800/90">
+                Your answer is reviewed confidentially by Campus Security against the finder&apos;s private record before any handover OTP is issued.
             </p>
         </div>
 
-        <form method="POST" class="space-y-4">
+        <form method="POST" class="space-y-4 shadcn-form">
             {% csrf_token %}
 
             {% if form.errors %}
-                <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-800">
+                <div class="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
                     {{ form.errors }}
                 </div>
             {% endif %}
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">
-                    Your Answer to the Challenge Question *
+            <div class="grid gap-1.5">
+                <label class="text-xs font-medium text-foreground">
+                    Your Answer to the Challenge Question <span class="text-rose-500">*</span>
                 </label>
                 {{ form.submitted_answer }}
-                <span class="text-[11px] text-slate-400">Be as specific and accurate as possible.</span>
+                <span class="text-[11px] text-muted-foreground">Be as specific and accurate as possible.</span>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-800 mb-1">
+            <div class="grid gap-1.5">
+                <label class="text-xs font-medium text-foreground">
                     Additional Distinguishing Proofs (Optional)
                 </label>
                 {{ form.additional_proof }}
-                <span class="text-[11px] text-slate-400">e.g. Serial numbers, purchase date, distinct scratches, specific stickers, or file names on devices.</span>
+                <span class="text-[11px] text-muted-foreground">e.g. Serial numbers, purchase date, distinct scratches, stickers, or file names on devices.</span>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <a href="{% url 'item_detail' item.id %}" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+            <div class="pt-4 border-t border-border flex items-center justify-between gap-3">
+                <a href="{% url 'item_detail' item.id %}" class="text-xs font-medium text-muted-foreground hover:text-foreground transition">
                     Cancel
                 </a>
-                <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-sm shadow-sm transition">
+                <button type="submit" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 transition">
                     Submit Challenge Answer
                 </button>
             </div>
