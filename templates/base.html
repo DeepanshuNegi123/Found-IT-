@@ -93,6 +93,127 @@
             --sidebar-border: 220 13% 91%;
         }
 
+        html.dark {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 240 10% 6%;
+            --card-foreground: 0 0% 98%;
+            --primary: 0 0% 98%;
+            --primary-foreground: 240 5.9% 10%;
+            --secondary: 240 3.7% 15.9%;
+            --secondary-foreground: 0 0% 98%;
+            --muted: 240 3.7% 15.9%;
+            --muted-foreground: 240 5% 64.9%;
+            --accent: 240 3.7% 15.9%;
+            --accent-foreground: 0 0% 98%;
+            --destructive: 0 62.8% 30.6%;
+            --destructive-foreground: 0 0% 98%;
+            --border: 240 3.7% 15.9%;
+            --input: 240 3.7% 15.9%;
+            --ring: 240 4.9% 83.9%;
+            --sidebar-background: 240 5.9% 8%;
+            --sidebar-foreground: 240 4.8% 95.9%;
+            --sidebar-primary: 0 0% 98%;
+            --sidebar-primary-foreground: 240 5.9% 10%;
+            --sidebar-accent: 240 3.7% 15.9%;
+            --sidebar-accent-foreground: 240 4.8% 95.9%;
+            --sidebar-border: 240 3.7% 15.9%;
+        }
+
+        html.dark #about-foundit {
+            background-color: hsl(var(--muted) / 0.45);
+        }
+
+        html.dark #about-foundit .bg-white,
+        html.dark .flip-card-front,
+        html.dark .flip-card-back {
+            background-color: hsl(var(--card));
+            color: hsl(var(--card-foreground));
+            border-color: hsl(var(--border));
+        }
+
+        html.dark #about-foundit .text-neutral-800,
+        html.dark #about-foundit .text-neutral-900,
+        html.dark .flip-card-front .text-zinc-950,
+        html.dark .flip-card-front .text-zinc-800,
+        html.dark .flip-card-back .text-zinc-950 {
+            color: hsl(var(--foreground));
+        }
+
+        html.dark #about-foundit .text-neutral-600,
+        html.dark .flip-card-front .text-zinc-600,
+        html.dark .flip-card-front .text-zinc-700,
+        html.dark .flip-card-back .text-zinc-500 {
+            color: hsl(var(--muted-foreground));
+        }
+
+        /*
+         * From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/curvy-liger-67
+         * MIT License, Copyright (c) JkHuger (JkHuger)
+         */
+        .uiverse-sidebar-check {
+            display: none;
+        }
+
+        .uiverse-hamburger-wrap {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .uiverse-hamburger-label {
+            width: 70px;
+            height: 58px;
+            display: block;
+            cursor: pointer;
+            position: relative;
+            transform: scale(0.28);
+            transform-origin: center;
+            flex-shrink: 0;
+        }
+
+        .uiverse-hamburger-label div {
+            width: 70px;
+            height: 6px;
+            background-color: hsl(var(--foreground));
+            position: absolute;
+            top: 8px;
+            left: 0;
+        }
+
+        .uiverse-line1 {
+            transition: all 0.3s;
+        }
+
+        .uiverse-line2 {
+            margin: 18px 0 0 0;
+            transition: 0.3s;
+        }
+
+        .uiverse-line3 {
+            margin: 36px 0 0 0;
+            transition: 0.3s;
+        }
+
+        #sidebarToggleCheck:checked + .uiverse-hamburger-label .uiverse-line1 {
+            transform: rotate(35deg) scaleX(0.55) translate(39px, -4.5px);
+            border-radius: 50px 50px 50px 0;
+        }
+
+        #sidebarToggleCheck:checked + .uiverse-hamburger-label .uiverse-line3 {
+            transform: rotate(-35deg) scaleX(0.55) translate(39px, 4.5px);
+            border-radius: 0 50px 50px 50px;
+        }
+
+        #sidebarToggleCheck:checked + .uiverse-hamburger-label .uiverse-line2 {
+            border-top-right-radius: 50px;
+            border-bottom-right-radius: 50px;
+            width: 45px;
+        }
+
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background-color: hsl(var(--background));
@@ -196,13 +317,65 @@
         .dialog-content-animate {
             animation: dialog-content-in 0.2s ease-out;
         }
+
+        /*
+         * From Uiverse.io by aryamitra06 - https://uiverse.io/aryamitra06/silent-lion-21
+         * MIT License, Copyright (c) aryamitra06 (Aryamitra Chaudhuri)
+         */
+        .uiverse-bar-loader {
+            display: flex;
+            align-items: center;
+        }
+
+        .uiverse-bar {
+            display: inline-block;
+            width: 3px;
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            animation: uiverse-scale-up4 1s linear infinite;
+        }
+
+        .uiverse-bar:nth-child(2) {
+            height: 35px;
+            margin: 0 5px;
+            animation-delay: 0.25s;
+        }
+
+        .uiverse-bar:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes uiverse-scale-up4 {
+            20% {
+                background-color: #ffffff;
+                transform: scaleY(1.5);
+            }
+            40% {
+                transform: scaleY(1);
+            }
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-svh antialiased bg-background text-foreground">
+<body class="min-h-svh antialiased bg-background text-foreground overflow-x-clip">
+<!-- From Uiverse.io by aryamitra06 - https://uiverse.io/aryamitra06/silent-lion-21 -->
+<div id="globalPageLoader"
+     class="fixed inset-0 z-[200] hidden items-center justify-center bg-zinc-950/70 backdrop-blur-xs"
+     aria-live="polite"
+     aria-label="Loading">
+    <div class="flex flex-col items-center gap-4">
+        <div class="uiverse-bar-loader">
+            <span class="uiverse-bar"></span>
+            <span class="uiverse-bar"></span>
+            <span class="uiverse-bar"></span>
+        </div>
+        <span class="text-xs font-medium tracking-wide text-zinc-200">Loading...</span>
+    </div>
+</div>
 {% block shell %}
 <!-- SidebarProvider Shell (shadcn sidebar-06) -->
-<div class="flex min-h-svh w-full bg-background">
+<div class="flex min-h-svh w-full max-w-full bg-background overflow-x-clip">
 
     <!-- Mobile Backdrop -->
     <div id="sidebarBackdrop"
@@ -378,17 +551,17 @@
     <div class="flex flex-1 flex-col min-w-0">
 
         <!-- SidebarInset Header (sidebar-06 pattern: Trigger + Separator + Breadcrumb) -->
-        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-4">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-3 sm:px-4">
             <div class="flex items-center gap-2 min-w-0">
-                <button type="button"
-                        onclick="toggleSidebar()"
-                        aria-label="Toggle Sidebar"
-                        class="-ml-1 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="3" rx="2"/>
-                        <path d="M9 3v18"/>
-                    </svg>
-                </button>
+                <!-- From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/curvy-liger-67 -->
+                <div class="uiverse-hamburger-wrap -ml-1 rounded-md hover:bg-accent transition" title="Toggle Sidebar">
+                    <input class="uiverse-sidebar-check" id="sidebarToggleCheck" type="checkbox" onchange="toggleSidebar()" aria-label="Toggle Sidebar">
+                    <label for="sidebarToggleCheck" class="uiverse-hamburger-label" aria-hidden="true">
+                        <div class="uiverse-line1"></div>
+                        <div class="uiverse-line2"></div>
+                        <div class="uiverse-line3"></div>
+                    </label>
+                </div>
 
                 <div class="mr-2 h-4 w-px bg-border" role="separator"></div>
 
@@ -410,6 +583,25 @@
 
             <!-- Header Right Quick Actions -->
             <div class="flex items-center gap-2 shrink-0">
+                <!--
+                  From Uiverse.io by alexruix - https://uiverse.io/alexruix/unlucky-pug-99
+                  MIT License, Copyright (c) GlintonLiao - https://www.hyperui.dev/components/application-ui/toggles
+                -->
+                <label class="relative h-5 w-9 cursor-pointer [-webkit-tap-highlight-color:_transparent]"
+                       for="themeToggleSwitch"
+                       title="Toggle Dark / Light Mode">
+                    <input class="peer sr-only"
+                           id="themeToggleSwitch"
+                           type="checkbox"
+                           role="switch"
+                           aria-label="Toggle Dark and Light Mode"
+                           onchange="toggleThemeMode(this.checked)" />
+                    <span class="absolute inset-0 m-auto h-1.5 rounded-full bg-stone-400"></span>
+                    <span class="absolute inset-y-0 start-0 m-auto size-4 rounded-full bg-stone-600 transition-all peer-checked:start-5 peer-checked:[&_>_*]:scale-0">
+                        <span class="absolute inset-0 m-auto size-2.5 rounded-full bg-stone-300 transition"></span>
+                    </span>
+                </label>
+
                 <!-- Command Palette Trigger -->
                 <button type="button"
                         onclick="openCommandPalette()"
@@ -466,11 +658,123 @@
             {% block content %}{% endblock %}
         </main>
 
-        <!-- Footer -->
-        <footer class="border-t border-border bg-background px-4 py-4 md:px-6">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
-                <p><strong class="text-foreground font-semibold">FoundIt</strong> &middot; Campus Lost &amp; Found Platform</p>
-                <p>Structural Redaction &middot; EXIF Sanitization &middot; OTP Custody Handover</p>
+        <!-- Footer (Saturn-inspired layout) -->
+        <footer class="relative border-t border-border bg-background py-14 sm:py-16 overflow-hidden">
+            <!-- Ambient Glows -->
+            <div class="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-28 left-1/2 -translate-x-1/2 h-72 w-96 rounded-full bg-orange-500/10 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-7xl px-4 md:px-6">
+                <!-- Top Row: Brand + CTA -->
+                <div class="pb-8 mb-8 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <a href="{% url 'board' %}" class="inline-flex items-center gap-2.5 self-start">
+                        <div class="flex size-9 items-center justify-center rounded-lg bg-zinc-950 text-white shadow-xs">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block text-base font-bold tracking-tight text-foreground leading-none">FoundIt</span>
+                            <span class="block text-[11px] text-muted-foreground mt-0.5">Campus Custody Platform</span>
+                        </div>
+                    </a>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                        <span class="text-sm font-medium text-foreground">Lost or found something on campus?</span>
+                        <a href="{% url 'report_item' %}" class="relative group inline-flex w-full sm:w-auto items-center justify-center py-2.5 px-5 text-sm font-semibold text-orange-50 bg-orange-900 rounded-md overflow-hidden shadow-xs">
+                            <span class="absolute top-0 right-full w-full h-full bg-zinc-900 transform group-hover:translate-x-full group-hover:scale-105 transition duration-500"></span>
+                            <span class="relative">Get Started</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Middle Row: Newsletter + 3 Columns -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-12">
+                    <!-- Newsletter / Alerts -->
+                    <div class="lg:col-span-5 max-w-sm">
+                        <h4 class="text-xl font-semibold tracking-tight text-foreground mb-3">Subscribe to campus alerts</h4>
+                        <form onsubmit="event.preventDefault(); const msg = document.getElementById('footerAlertMsg'); const inp = document.getElementById('footerAlertEmail'); if (inp && inp.value.trim()) { msg.textContent = 'Subscribed ' + inp.value.trim() + ' to campus lost & found alerts.'; msg.classList.remove('hidden'); inp.value=''; }" class="space-y-2">
+                            <label for="footerAlertEmail" class="block text-xs font-semibold text-foreground">Email</label>
+                            <div class="flex items-center gap-3">
+                                <div class="relative flex-1">
+                                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                    </span>
+                                    <input id="footerAlertEmail"
+                                           type="email"
+                                           required
+                                           placeholder="you@campus.edu"
+                                           class="w-full pl-10 pr-4 py-3 text-sm text-foreground placeholder:text-muted-foreground rounded-lg bg-background border border-border outline-none focus:border-ring focus:ring-2 focus:ring-ring/20 transition" />
+                                </div>
+                                <button type="submit" aria-label="Subscribe" class="flex shrink-0 items-center justify-center size-11 text-orange-50 bg-orange-900 hover:bg-zinc-900 rounded-full transition duration-200 shadow-xs">
+                                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                </button>
+                            </div>
+                            <p id="footerAlertMsg" class="hidden text-xs font-medium text-emerald-700 pt-1"></p>
+                        </form>
+                    </div>
+
+                    <!-- Link Columns -->
+                    <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+                        <div>
+                            <h5 class="font-semibold text-foreground mb-4">Platform</h5>
+                            <ul class="space-y-3 text-muted-foreground">
+                                <li><a class="hover:text-foreground transition" href="{% url 'board' %}">Public Board</a></li>
+                                <li><a class="hover:text-foreground transition" href="{% url 'board' %}?type=found">Found Items</a></li>
+                                <li><a class="hover:text-foreground transition" href="{% url 'board' %}?type=lost">Lost Items</a></li>
+                                <li><a class="hover:text-foreground transition" href="{% url 'report_item' %}">Report Item</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-foreground mb-4">Custody</h5>
+                            <ul class="space-y-3 text-muted-foreground">
+                                <li><a class="hover:text-foreground transition" href="{% url 'board' %}#attachments-calendar">Attachments Calendar</a></li>
+                                {% if user.is_authenticated %}
+                                    <li><a class="hover:text-foreground transition" href="{% url 'my_activity' %}">My Activity &amp; OTPs</a></li>
+                                {% else %}
+                                    <li><a class="hover:text-foreground transition" href="{% url 'login' %}">Sign In</a></li>
+                                {% endif %}
+                                {% if user.is_authenticated and user.is_security_officer %}
+                                    <li><a class="hover:text-foreground transition" href="{% url 'security_queue' %}">Security Desk</a></li>
+                                {% else %}
+                                    <li><a class="hover:text-foreground transition" href="{% url 'register' %}">Create Account</a></li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-foreground mb-4">Security</h5>
+                            <ul class="space-y-3 text-muted-foreground">
+                                <li><span>Structural Redaction</span></li>
+                                <li><span>EXIF Sanitization</span></li>
+                                <li><span>OTP Handover</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row -->
+                <div class="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                    <div class="flex flex-wrap items-center gap-6 text-foreground">
+                        <a class="hover:text-muted-foreground transition" href="{% url 'board' %}">Terms &amp; Conditions</a>
+                        <a class="hover:text-muted-foreground transition" href="{% url 'board' %}">Privacy Policy</a>
+                        <span class="text-muted-foreground">&copy; 2026 FoundIt Campus Custody</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-muted-foreground">
+                        <a class="hover:bg-orange-50 hover:text-orange-900 rounded-md p-1.5 transition" href="{% url 'board' %}" aria-label="Campus Board">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        </a>
+                        <a class="hover:bg-orange-50 hover:text-orange-900 rounded-md p-1.5 transition" href="{% url 'board' %}" aria-label="Instagram">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                        </a>
+                        <a class="hover:bg-orange-50 hover:text-orange-900 rounded-md p-1.5 transition" href="{% url 'board' %}" aria-label="YouTube">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3v6Z"/></svg>
+                        </a>
+                        <a class="hover:bg-orange-50 hover:text-orange-900 rounded-md p-1.5 transition" href="{% url 'board' %}" aria-label="LinkedIn">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                        </a>
+                    </div>
+                </div>
             </div>
         </footer>
     </div>
@@ -609,18 +913,19 @@
 
         <!-- Footer -->
         <div class="flex items-center justify-between border-t border-border px-4 py-2 bg-muted/40">
-            <div class="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <div class="hidden sm:flex items-center gap-3 text-[11px] text-muted-foreground">
                 <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]">↑↓</kbd> Navigate</span>
                 <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]">↵</kbd> Open</span>
                 <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]">Esc</kbd> Close</span>
             </div>
-            <span class="text-[10px] text-muted-foreground">FoundIt Command</span>
+            <span class="text-[10px] text-muted-foreground ml-auto">FoundIt Command</span>
         </div>
     </div>
 </div>
 
 <script>
 function toggleSidebar() {
+    const check = document.getElementById('sidebarToggleCheck');
     if (window.innerWidth < 768) {
         const sidebar = document.getElementById('appSidebar');
         const backdrop = document.getElementById('sidebarBackdrop');
@@ -630,18 +935,36 @@ function toggleSidebar() {
         } else {
             sidebar.classList.remove('-translate-x-full');
             backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            if (check) check.checked = true;
         }
     } else {
         document.body.classList.toggle('sidebar-collapsed');
+        if (check) check.checked = document.body.classList.contains('sidebar-collapsed');
     }
 }
 
 function closeMobileSidebar() {
     const sidebar = document.getElementById('appSidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
+    const check = document.getElementById('sidebarToggleCheck');
     if (sidebar) sidebar.classList.add('-translate-x-full');
     if (backdrop) backdrop.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+    if (check && window.innerWidth < 768) check.checked = false;
 }
+
+window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) {
+        closeMobileSidebar();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeMobileSidebar();
+    }
+});
 
 function toggleSubmenu(id, btn) {
     const el = document.getElementById(id);
@@ -1280,6 +1603,74 @@ function quickPreviewItem(itemId, detailUrl) {
             }
         });
 }
+</script>
+
+<script>
+function applyTheme(isDark) {
+    document.documentElement.classList.toggle('dark', isDark);
+    const sw = document.getElementById('themeToggleSwitch');
+    if (sw) sw.checked = isDark;
+}
+
+function toggleThemeMode(isDark) {
+    try {
+        localStorage.setItem('foundit-theme', isDark ? 'dark' : 'light');
+    } catch (e) {}
+    applyTheme(isDark);
+}
+
+(function initTheme() {
+    let saved = null;
+    try {
+        saved = localStorage.getItem('foundit-theme');
+    } catch (e) {}
+    applyTheme(saved === 'dark');
+})();
+
+function showGlobalLoader() {
+    const loader = document.getElementById('globalPageLoader');
+    if (loader) {
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+    }
+}
+
+function hideGlobalLoader() {
+    const loader = document.getElementById('globalPageLoader');
+    if (loader) {
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+    }
+}
+
+window.addEventListener('pageshow', hideGlobalLoader);
+document.addEventListener('DOMContentLoaded', () => {
+    hideGlobalLoader();
+
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
+            showGlobalLoader();
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        if (
+            !href ||
+            href.startsWith('#') ||
+            href.startsWith('javascript:') ||
+            link.hasAttribute('download') ||
+            link.target === '_blank'
+        ) {
+            return;
+        }
+        showGlobalLoader();
+    });
+});
 </script>
 
     {% block scripts %}{% endblock %}

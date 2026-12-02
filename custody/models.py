@@ -71,6 +71,9 @@ class HandoverRecord(models.Model):
     )
     handed_over_at = models.DateTimeField(null=True, blank=True)
     handover_notes = models.TextField(blank=True, help_text="e.g. Student ID verified, signed physical register")
+    feedback_rating = models.PositiveSmallIntegerField(null=True, blank=True, help_text="1-5 star rating from owner after handover")
+    feedback_comment = models.TextField(blank=True, help_text="Optional owner experience feedback")
+    feedback_submitted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

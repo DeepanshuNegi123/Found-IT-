@@ -159,3 +159,32 @@ def verify_handover_otp_view(request, handover_id):
         'handover': handover,
         'form': form,
     })
+
+
+@login_required
+def submit_handover_feedback_view(request, handover_id):
+    """
+    Allows the verified owner (claimant) to rate their handover experience (1-5 stars)
+    and leave optional feedback once the item has been returned.
+    """
+    handover = get_object_or_404(
+        HandoverRecord.objects.select_related('claim', 'claim__item', 'claim__claimant'),
+        id=handover_id,
+        claim__claimant=request.user,
+        claim__status='COMPLETED',
+    )
+
+    if request.method == 'POST':
+        raw_rating = request.POST.get('rating', '').strip()
+        comment = request.POST.get('feedback_comment', '').strip()
+
+        if raw_rating in {'1', '2', '3', '4', '5'}:
+            handover.feedback_rating = int(raw_rating)
+            handover.feedback_comment = comment
+            handover.feedback_submitted_at = timezone.now()
+            handover.save()
+            messages.success(request, f"Thank you for rating your recovery of '{handover.claim.item.title}'!")
+        else:
+            messages.error(request, "Please select a star rating between 1 and 5.")
+
+    return redirect('my_activity')

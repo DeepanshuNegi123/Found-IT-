@@ -2,6 +2,130 @@
 
 {% block title %}Public Board - FoundIt Campus Lost &amp; Found{% endblock %}
 
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+/*
+ * From Uiverse.io by htwarriors108 - https://uiverse.io/htwarriors108/tasty-stingray-56
+ * MIT License, Copyright (c) htwarriors108 (HT WARRIORS)
+ */
+.flip-card {
+    background-color: transparent;
+    width: 100%;
+    height: 340px;
+    perspective: 1000px;
+    display: block;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+}
+
+.flip-card:hover .flip-card-inner,
+.flip-card:focus-visible .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front,
+.flip-card-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border: 1px solid #e4e4e7;
+    border-radius: 1rem;
+    color: #09090b;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 0 16px rgba(255, 255, 255, 0.8);
+}
+
+.flip-card-front::before,
+.flip-card-back::before {
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.flip-card-back {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front::before,
+.flip-card-back::before {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    content: '';
+    width: 104%;
+    height: 104%;
+    position: absolute;
+    z-index: -1;
+    border-radius: 1em;
+    filter: blur(20px);
+    animation: flip-card-glow 5s linear infinite;
+}
+
+@keyframes flip-card-glow {
+    0%   { opacity: 0.3; }
+    80%  { opacity: 0.85; }
+    100% { opacity: 0.3; }
+}
+
+/*
+ * From Uiverse.io by Bodyhc - https://uiverse.io/Bodyhc/light-lion-39
+ * MIT License, Copyright (c) Bodyhc (Abdullah Soliman)
+ */
+.uiverse-liquid-switch {
+    --primary: #000;
+    --secondary: #fff;
+    --time: 0.6s;
+    font-size: 4.5px;
+    appearance: none;
+    position: relative;
+    cursor: pointer;
+    width: 10em;
+    aspect-ratio: 2 / 1;
+    background: var(--primary);
+    border-radius: 20em;
+    box-shadow: 0 0 0 1em var(--secondary);
+    transform: translateX(0.5px);
+    transition: transform var(--time) cubic-bezier(0.75, 0, 0.75, 50);
+    filter: blur(0.66em) contrast(20);
+    mix-blend-mode: darken;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.uiverse-liquid-switch::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 100%;
+    transform: translate(-25%, -50%);
+    left: 50%;
+    top: 50%;
+    background:
+        radial-gradient(closest-side circle at 12.5% 50%, var(--secondary) 50%, #0000 0),
+        radial-gradient(closest-side circle at 87.5% 50%, var(--secondary) 50%, #0000 0),
+        #f000;
+    transition: transform var(--time) cubic-bezier(0.75, 0, 0.75, 1.3);
+}
+
+.uiverse-liquid-switch:checked {
+    transform: translateX(-0.5px);
+}
+
+.uiverse-liquid-switch:checked::before {
+    transform: translate(-75%, -50%);
+}
+</style>
+{% endblock %}
+
 {% block breadcrumb %}Public Board{% if selected_type == 'found' %} / Found Items{% elif selected_type == 'lost' %} / Lost Items{% endif %}{% endblock %}
 
 {% block content %}
@@ -43,49 +167,106 @@
         </div>
     </section>
 
-    <!-- Hero Banner (shadcn dark zinc aesthetic) -->
-    <section class="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8 text-zinc-50 shadow-sm">
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-        <div class="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
-        <div class="absolute -bottom-24 right-1/4 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl"></div>
+    <!-- Hero Banner (Saturn-inspired split layout, responsive Tailwind) -->
+    <section class="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <!-- Left dark accent panel on desktop (mirrors Saturn dark-left column) -->
+        <div class="hidden lg:block absolute inset-y-0 left-0 w-1/4 bg-zinc-950 overflow-hidden">
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+            <div class="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl"></div>
+            <div class="absolute -bottom-16 left-8 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl"></div>
+        </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div class="max-w-2xl space-y-3">
-                <div class="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/90 px-3 py-1 text-xs font-medium text-zinc-300">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                    Live Campus Inventory &middot; Security Supervised
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    Campus Lost &amp; Found Board
-                </h1>
-                <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                    Browse publicly reported items across campus. Private identifying traits stay redacted until ownership verification is reviewed by campus security.
-                </p>
-                <div class="pt-1 flex flex-wrap gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-zinc-300">
-                        <svg class="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        Zero Private Leaks
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-zinc-300">
-                        <svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        OTP-Verified Handover
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-zinc-300">
-                        <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                        EXIF GPS Stripped
-                    </span>
-                </div>
-            </div>
+        <div class="relative z-10 p-5 sm:p-8 lg:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
 
-            <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0">
-                <a href="{% url 'report_item' %}" class="inline-flex items-center justify-center gap-2 rounded-md bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 shadow-sm hover:bg-zinc-200 transition">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-                    Report Lost or Found
-                </a>
-                <a href="#attachments-calendar" class="inline-flex items-center justify-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-100 hover:bg-zinc-800 transition">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                    Attachments Calendar
-                </a>
+                <!-- Left Visual Column (order-last on mobile, order-first on lg) -->
+                <div class="lg:col-span-5 order-last lg:order-first">
+                    <div class="relative rounded-xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 min-h-[260px] sm:min-h-[300px] flex flex-col justify-between overflow-hidden shadow-md">
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.22),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.18),transparent_55%)]"></div>
+
+                        <!-- Top visual status strip -->
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-2 rounded-full border border-zinc-700/80 bg-zinc-950/80 px-3 py-1 text-[11px] font-medium text-zinc-200">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                                Live Campus Custody
+                            </span>
+                            <span class="rounded-md border border-zinc-700/80 bg-zinc-950/70 px-2 py-0.5 text-[10px] font-mono text-zinc-300">
+                                EXIF &middot; OTP
+                            </span>
+                        </div>
+
+                        <!-- Center visual preview tiles -->
+                        <div class="relative z-10 my-4 grid grid-cols-2 gap-2.5">
+                            <div class="rounded-lg border border-zinc-800 bg-zinc-950/75 p-3 space-y-1">
+                                <span class="text-[10px] uppercase tracking-wider text-zinc-400">Privacy</span>
+                                <p class="text-xs font-semibold text-white">Zero Private Leaks</p>
+                            </div>
+                            <div class="rounded-lg border border-zinc-800 bg-zinc-950/75 p-3 space-y-1">
+                                <span class="text-[10px] uppercase tracking-wider text-zinc-400">Handover</span>
+                                <p class="text-xs font-semibold text-white">OTP Verified</p>
+                            </div>
+                        </div>
+
+                        <!-- Floating Bottom-Left White Stat Card (Saturn pattern) -->
+                        <div class="relative z-10 inline-flex flex-col gap-3 self-start rounded-lg border border-border bg-white p-4 shadow-lg text-zinc-950 min-w-[175px]">
+                            <div class="flex items-center -space-x-2">
+                                <span class="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-[10px] font-bold text-white">A</span>
+                                <span class="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-[10px] font-bold text-white">B</span>
+                                <span class="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-amber-500 text-[10px] font-bold text-white">S</span>
+                                <span class="inline-flex size-7 items-center justify-center rounded-full border-2 border-white bg-zinc-800 text-[10px] font-bold text-white">+</span>
+                            </div>
+                            <div>
+                                <span class="block text-2xl font-bold leading-none tracking-tight">{{ items.count }}+</span>
+                                <span class="text-[11px] font-medium text-zinc-500">Active Campus Listings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Editorial Content Column -->
+                <div class="lg:col-span-7">
+                    <div class="max-w-2xl lg:ml-auto space-y-6">
+                        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-foreground leading-[1.12]">
+                            <span>Campus Lost &amp; Found</span>
+                            <span class="italic font-semibold text-zinc-700" style="font-family: 'Playfair Display', 'ui-serif', 'Georgia', 'Cambria', 'Times New Roman', serif;">Reimagined</span>
+                        </h1>
+
+                        <!-- Arrow + Lead Copy (Saturn pattern) -->
+                        <div class="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+                            <div class="shrink-0 sm:pt-2">
+                                <svg width="84" height="10" viewBox="0 0 84 10" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-foreground">
+                                    <path d="M1 4.25C0.585786 4.25 0.25 4.58579 0.25 5C0.25 5.41421 0.585786 5.75 1 5.75L1 4.25ZM84 5.00001L76.5 0.669879L76.5 9.33013L84 5.00001ZM1 5.75L77.25 5.75001L77.25 4.25001L1 4.25L1 5.75Z" fill="currentColor"></path>
+                                </svg>
+                            </div>
+                            <p class="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-lg">
+                                FoundIt reunites students and staff with lost belongings across campus — keeping hidden traits redacted until security verifies ownership with an OTP handover.
+                            </p>
+                        </div>
+
+                        <!-- CTA + Avatar Stack Row (Saturn pattern) -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 pt-1">
+                            <a href="{% url 'report_item' %}" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition">
+                                <span>Report Lost or Found</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M14.83 11.29L10.59 7.05C10.497 6.95627 10.3864 6.88188 10.2646 6.83111C10.1427 6.78034 10.012 6.7542 9.88 6.7542C9.74799 6.7542 9.61729 6.78034 9.49543 6.83111C9.37357 6.88188 9.26297 6.95627 9.17 7.05C8.98375 7.23736 8.87921 7.49082 8.87921 7.755C8.87921 8.01919 8.98375 8.27264 9.17 8.46L12.71 12L9.17 15.54C8.98375 15.7274 8.87921 15.9808 8.87921 16.245C8.87921 16.5092 8.98375 16.7626 9.17 16.95C9.26344 17.0427 9.37426 17.116 9.4961 17.1658C9.61794 17.2155 9.7484 17.2408 9.88 17.24C10.0116 17.2408 10.1421 17.2155 10.2639 17.1658C10.3857 17.116 10.4966 17.0427 10.59 16.95L14.83 12.71C14.9237 12.617 14.9981 12.5064 15.0489 12.3846C15.0997 12.2627 15.1258 12.132 15.1258 12C15.1258 11.868 15.0997 11.7373 15.0489 11.6154C14.9981 11.4936 14.9237 11.383 14.83 11.29Z" fill="currentColor"></path>
+                                </svg>
+                            </a>
+
+                            <a href="#attachments-calendar" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                <span>Attachments Calendar</span>
+                            </a>
+
+                            <div class="hidden sm:flex items-center -space-x-2">
+                                <span class="inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-zinc-900 text-[11px] font-semibold text-white">AL</span>
+                                <span class="inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-emerald-600 text-[11px] font-semibold text-white">BO</span>
+                                <span class="inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-amber-600 text-[11px] font-semibold text-white">SO</span>
+                                <span class="inline-flex size-8 items-center justify-center rounded-full border-2 border-background bg-indigo-600 text-[11px] font-semibold text-white">AD</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -165,88 +346,134 @@
         </div>
 
         {% if items %}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for item in items %}
-                    <article class="group rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden hover:shadow-md hover:border-zinc-300 transition flex flex-col">
-                        <!-- Image / Placeholder -->
-                        <a href="{% url 'item_detail' item.id %}" class="block h-44 bg-muted relative overflow-hidden flex items-center justify-center">
-                            {% if item.photo %}
-                                <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]">
-                            {% else %}
-                                <div class="text-muted-foreground text-center p-4">
-                                    <span class="text-4xl block mb-1.5">{{ item.category.icon }}</span>
-                                    <span class="text-xs font-medium">No public photo provided</span>
+                    <!-- From Uiverse.io by htwarriors108 - https://uiverse.io/htwarriors108/tasty-stingray-56 -->
+                    <a href="{% url 'item_detail' item.id %}" class="flip-card group">
+                        <div class="flip-card-inner">
+
+                            <!-- FRONT SIDE: Item Details -->
+                            <div class="flip-card-front flex flex-col justify-between p-5 text-left">
+                                <div class="space-y-3">
+                                    <!-- Top Badges -->
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            {% if item.item_type == 'found' %}
+                                                <span class="inline-flex items-center rounded-md bg-emerald-600/95 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-xs">
+                                                    FOUND
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center rounded-md bg-rose-600/95 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white shadow-xs">
+                                                    LOST
+                                                </span>
+                                            {% endif %}
+                                            {% if item.photo %}
+                                                <span class="inline-flex items-center gap-1 rounded-md bg-zinc-950/60 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur-xs">
+                                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                                    <span>Photo</span>
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <span title="{{ item.category.name }}"
+                                              class="inline-flex max-w-[55%] items-center gap-1.5 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-600">
+                                            {% if 'Electronic' in item.category.name %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>
+                                            {% elif 'Wallet' in item.category.name or 'ID' in item.category.name %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                                            {% elif 'Key' in item.category.name %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                                            {% elif 'Bag' in item.category.name %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                            {% elif 'Book' in item.category.name or 'Stationery' in item.category.name %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                            {% else %}
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                                            {% endif %}
+                                            <span class="truncate">{{ item.category.name }}</span>
+                                        </span>
+                                    </div>
+
+                                    <!-- Title -->
+                                    <h3 class="text-lg font-extrabold leading-snug text-zinc-950 line-clamp-2">
+                                        {{ item.title }}
+                                    </h3>
+
+                                    <!-- Location & Date -->
+                                    <div class="space-y-1 text-xs text-zinc-600 font-medium">
+                                        <p class="flex items-center gap-1.5">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                            <span class="truncate text-zinc-800">{{ item.location.name }}{% if item.location_detail %} &middot; {{ item.location_detail|truncatechars:22 }}{% endif %}</span>
+                                        </p>
+                                        <p class="flex items-center gap-1.5">
+                                            <svg class="h-3.5 w-3.5 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                            <span>{{ item.date_lost_or_found|date:"M d, Y" }}</span>
+                                        </p>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <p class="text-xs text-zinc-600 font-normal line-clamp-3 leading-relaxed">
+                                        {{ item.description }}
+                                    </p>
                                 </div>
-                            {% endif %}
 
-                            <!-- Type Pill -->
-                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                                {% if item.item_type == 'found' %}
-                                    <span class="inline-flex items-center rounded-md bg-emerald-600/95 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow-xs backdrop-blur-xs">
-                                        FOUND
+                                <!-- Footer -->
+                                <div class="pt-3 border-t border-zinc-200 flex items-center justify-between gap-2">
+                                    <span class="inline-flex items-center rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-800">
+                                        {{ item.get_status_display }}
                                     </span>
-                                {% else %}
-                                    <span class="inline-flex items-center rounded-md bg-rose-600/95 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow-xs backdrop-blur-xs">
-                                        LOST
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700">
+                                        <span>Hover for photo</span>
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                                     </span>
-                                {% endif %}
+                                </div>
+                            </div>
 
+                            <!-- BACK SIDE: Item Image -->
+                            <div class="flip-card-back overflow-hidden relative flex flex-col items-center justify-center">
                                 {% if item.photo %}
-                                    <span class="inline-flex items-center gap-1 rounded-md bg-zinc-950/75 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-xs" title="Photo attachment available">
-                                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                                        <span>Photo</span>
-                                    </span>
+                                    <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="h-full w-full object-cover">
+                                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/50 to-transparent p-4 flex items-end justify-between gap-2 text-left">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-white">{{ item.title }}</p>
+                                            <p class="text-[11px] text-zinc-200 font-normal">EXIF Stripped &middot; {{ item.location.name }}</p>
+                                        </div>
+                                        <span class="shrink-0 inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-zinc-950 shadow-sm">
+                                            View Details &rarr;
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    <div class="p-6 text-center space-y-3">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-600">
+                                            {% if 'Electronic' in item.category.name %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>
+                                            {% elif 'Wallet' in item.category.name or 'ID' in item.category.name %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                                            {% elif 'Key' in item.category.name %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                                            {% elif 'Bag' in item.category.name %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                            {% elif 'Book' in item.category.name or 'Stationery' in item.category.name %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                            {% else %}
+                                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                                            {% endif %}
+                                            <span>{{ item.category.name }}</span>
+                                        </span>
+                                        <div class="space-y-1">
+                                            <p class="text-sm font-bold text-zinc-950">{{ item.title }}</p>
+                                            <p class="text-xs text-zinc-500 font-normal">{{ item.location.name }} &middot; {{ item.date_lost_or_found|date:"M d, Y" }}</p>
+                                            <p class="text-[11px] text-zinc-400 font-normal">No public photo provided</p>
+                                        </div>
+                                        <span class="inline-flex items-center gap-1 rounded-md bg-zinc-950 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                                            View Details &rarr;
+                                        </span>
+                                    </div>
                                 {% endif %}
                             </div>
 
-                            <!-- Category Pill -->
-                            <div class="absolute top-3 right-3 rounded-md border border-border/80 bg-background/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-medium text-foreground shadow-xs">
-                                {{ item.category.icon }} {{ item.category.name }}
-                            </div>
-                        </a>
-
-                        <!-- Body -->
-                        <div class="p-5 flex-grow flex flex-col justify-between gap-4">
-                            <div class="space-y-2.5">
-                                <h3 class="font-semibold text-foreground text-base leading-snug group-hover:text-zinc-700 transition">
-                                    <a href="{% url 'item_detail' item.id %}">{{ item.title }}</a>
-                                </h3>
-
-                                <div class="text-xs text-muted-foreground space-y-1">
-                                    <p class="flex items-center gap-1.5">
-                                        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                                        <span class="font-medium text-foreground">{{ item.location.name }}</span>
-                                        {% if item.location_detail %}
-                                            <span class="truncate text-muted-foreground">&middot; {{ item.location_detail|truncatechars:25 }}</span>
-                                        {% endif %}
-                                    </p>
-                                    <p class="flex items-center gap-1.5">
-                                        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                                        <span>{{ item.date_lost_or_found|date:"M d, Y" }}</span>
-                                    </p>
-                                </div>
-
-                                <p class="text-muted-foreground text-xs line-clamp-2 leading-relaxed">
-                                    {{ item.description }}
-                                </p>
-                            </div>
-
-                            <!-- Footer -->
-                            <div class="pt-3 border-t border-border flex items-center justify-between gap-2">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium
-                                    {% if item.status == 'REPORTED' %} bg-secondary text-secondary-foreground
-                                    {% elif item.status == 'CLAIM_PENDING' %} bg-amber-50 text-amber-800 border border-amber-200
-                                    {% else %} bg-indigo-50 text-indigo-700 border border-indigo-200 {% endif %}">
-                                    {{ item.get_status_display }}
-                                </span>
-
-                                <a href="{% url 'item_detail' item.id %}" class="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline underline-offset-4">
-                                    <span>View Details</span>
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                                </a>
-                            </div>
                         </div>
-                    </article>
+                    </a>
                 {% endfor %}
             </div>
         {% else %}
@@ -289,11 +516,16 @@
                         Incident Date
                     </button>
                 </div>
-                <button type="button" id="attachmentsOnlyBtn" onclick="toggleAttachmentsOnly()"
-                        class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition">
-                    <span id="attachmentsOnlyDot" class="h-2 w-2 rounded-full bg-zinc-300"></span>
+                <!-- From Uiverse.io by Bodyhc - https://uiverse.io/Bodyhc/light-lion-39 -->
+                <label id="attachmentsOnlyLabel"
+                       class="inline-flex items-center gap-2.5 cursor-pointer rounded-md border border-border bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-zinc-50 transition select-none">
+                    <input type="checkbox"
+                           role="switch"
+                           id="attachmentsOnlySwitch"
+                           class="uiverse-liquid-switch"
+                           onchange="toggleAttachmentsOnly(this.checked)" />
                     <span>With Photo Only</span>
-                </button>
+                </label>
             </div>
         </div>
 
@@ -361,6 +593,71 @@
         </div>
     </section>
 
+    <!-- About FoundIt Bento Section -->
+    <section id="about-foundit" class="rounded-2xl bg-neutral-100/80 border border-border p-4 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left Headline Card -->
+            <div class="lg:col-span-8 bg-white rounded-3xl border border-border/60 py-10 px-6 sm:py-14 sm:px-10 flex flex-col justify-between gap-12 shadow-xs">
+                <h2 class="text-4xl sm:text-5xl lg:text-6xl text-neutral-800 font-semibold tracking-tight leading-[1.08] max-w-3xl">
+                    <span class="mr-2">Reuniting campus through</span>
+                    <span class="relative inline-block">
+                        <span class="relative z-10">trust.</span>
+                        <span class="absolute -bottom-1.5 left-0 h-2.5 w-full bg-emerald-100 rounded-full"></span>
+                    </span>
+                </h2>
+                <p class="text-neutral-600 text-lg sm:text-xl font-semibold tracking-tight max-w-2xl">
+                    Zero-leak ownership verification, automatic EXIF GPS sanitization, and supervised OTP custody handovers.
+                </p>
+            </div>
+
+            <!-- Right Stats Card -->
+            <div class="lg:col-span-4 bg-white rounded-3xl border border-border/60 py-10 px-6 sm:py-14 sm:px-10 flex flex-col items-start justify-between gap-10 shadow-xs">
+                <div class="space-y-8">
+                    <div>
+                        <span class="block text-neutral-600 text-base sm:text-lg font-semibold mb-2 tracking-tight">Active Campus Listings</span>
+                        <div class="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900">{{ items.count }}+</div>
+                    </div>
+                    <div>
+                        <span class="block text-neutral-600 text-base sm:text-lg font-semibold mb-2 tracking-tight">Campus Zones Monitored</span>
+                        <div class="text-5xl sm:text-6xl font-bold tracking-tight text-neutral-900">{{ locations.count }}</div>
+                    </div>
+                </div>
+                <a href="{% url 'report_item' %}"
+                   class="inline-flex justify-center items-center text-center h-12 px-6 font-semibold tracking-tight text-base text-white bg-neutral-900 hover:bg-neutral-800 focus:bg-neutral-800 rounded-lg focus:ring-4 focus:ring-neutral-400 transition duration-200 w-full sm:w-auto">
+                    More &rarr;
+                </a>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Image Hover / Click Card Preview Modal for Attachments List -->
+<div id="attachmentCardModal"
+     onclick="if(event.target===this)closeAttachmentCard()"
+     class="fixed inset-0 z-[120] hidden items-center justify-center bg-zinc-950/70 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border border-border bg-card p-3 shadow-2xl space-y-3 dialog-content-animate">
+        <div class="flex items-center justify-between gap-2 px-1">
+            <div class="min-w-0">
+                <p id="attachmentCardTitle" class="truncate text-sm font-bold text-foreground"></p>
+                <p id="attachmentCardMeta" class="truncate text-[11px] text-muted-foreground"></p>
+            </div>
+            <button type="button" onclick="closeAttachmentCard()" class="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground transition" aria-label="Close">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+        <div class="overflow-hidden rounded-xl border border-border bg-muted">
+            <img id="attachmentCardImg" src="" alt="" class="max-h-[60vh] w-full object-contain bg-zinc-950">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeAttachmentCard()" class="inline-flex h-8 items-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent transition">
+                Close
+            </button>
+            <a id="attachmentCardLink" href="#" class="inline-flex h-8 items-center gap-1 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition">
+                View Full Details &rarr;
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
 
@@ -418,16 +715,15 @@ function setCalendarDateMode(mode) {
     renderAttachmentsList();
 }
 
-function toggleAttachmentsOnly() {
-    attachmentsOnly = !attachmentsOnly;
-    const dot = document.getElementById('attachmentsOnlyDot');
-    const btn = document.getElementById('attachmentsOnlyBtn');
-    if (attachmentsOnly) {
-        dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
-        btn.classList.add('border-emerald-300', 'bg-emerald-50/70');
-    } else {
-        dot.className = 'h-2 w-2 rounded-full bg-zinc-300';
-        btn.classList.remove('border-emerald-300', 'bg-emerald-50/70');
+function toggleAttachmentsOnly(checked) {
+    attachmentsOnly = typeof checked === 'boolean' ? checked : !attachmentsOnly;
+    const label = document.getElementById('attachmentsOnlyLabel');
+    if (label) {
+        if (attachmentsOnly) {
+            label.classList.add('border-zinc-900', 'ring-1', 'ring-zinc-900/15');
+        } else {
+            label.classList.remove('border-zinc-900', 'ring-1', 'ring-zinc-900/15');
+        }
     }
     renderCalendar();
     renderAttachmentsList();
@@ -500,7 +796,7 @@ function renderCalendar() {
         btn.type = 'button';
         btn.onclick = () => selectCalendarDate(iso);
 
-        let cls = 'relative flex h-9 w-full flex-col items-center justify-center rounded-md text-xs transition ';
+        let cls = 'relative flex h-10 sm:h-9 w-full flex-col items-center justify-center rounded-md text-xs transition ';
         if (isSelected) {
             cls += 'bg-primary text-primary-foreground font-semibold shadow-xs';
         } else if (isToday) {
@@ -523,6 +819,49 @@ function renderCalendar() {
 
         grid.appendChild(btn);
     }
+}
+
+function getCategorySvg(name) {
+    const n = (name || '').toLowerCase();
+    if (n.includes('electronic')) {
+        return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>';
+    }
+    if (n.includes('wallet') || n.includes('id')) {
+        return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>';
+    }
+    if (n.includes('key')) {
+        return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>';
+    }
+    if (n.includes('bag')) {
+        return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+    }
+    if (n.includes('book') || n.includes('stationery')) {
+        return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>';
+    }
+    return '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>';
+}
+
+function openAttachmentCard(item) {
+    const modal = document.getElementById('attachmentCardModal');
+    const img = document.getElementById('attachmentCardImg');
+    const title = document.getElementById('attachmentCardTitle');
+    const meta = document.getElementById('attachmentCardMeta');
+    const link = document.getElementById('attachmentCardLink');
+    if (!modal) return;
+    img.src = item.photoUrl;
+    img.alt = item.title;
+    title.textContent = item.title;
+    meta.textContent = `${item.category} · ${item.location} · ${item.dateUploadedDisplay}`;
+    link.href = item.detailUrl;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeAttachmentCard() {
+    const modal = document.getElementById('attachmentCardModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 }
 
 function renderAttachmentsList() {
@@ -561,31 +900,56 @@ function renderAttachmentsList() {
     }
 
     filtered.forEach(item => {
-        const card = document.createElement('a');
-        card.href = item.detailUrl;
-        card.className = 'group flex items-center gap-3 rounded-lg border border-border bg-background p-2.5 shadow-xs hover:border-zinc-400 hover:bg-muted/30 transition';
-
-        const thumbHtml = item.hasPhoto
-            ? `<img src="${item.photoUrl}" alt="" class="size-12 rounded-md border border-border object-cover shrink-0">`
-            : `<div class="size-12 rounded-md border border-border bg-muted flex items-center justify-center text-lg shrink-0">${item.categoryIcon}</div>`;
-
-        const badgeHtml = item.hasPhoto
-            ? `<span class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>${item.photoName.split('/').pop()}</span>`
-            : `<span class="text-[10px] text-muted-foreground">No photo attached</span>`;
+        const card = document.createElement('div');
+        card.className = 'group relative flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 shadow-xs hover:border-zinc-400 hover:bg-muted/30 transition';
 
         const dateLabel = calendarDateMode === 'uploaded' ? item.dateUploadedDisplay : item.dateIncidentDisplay;
+        const catPill = `
+            <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-600">
+                ${getCategorySvg(item.category)}
+                <span>${item.category}</span>
+            </span>
+        `;
+
+        const photoActionHtml = item.hasPhoto
+            ? `<div class="relative shrink-0 group/photo">
+                    <button type="button"
+                            class="attachment-preview-btn inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                        <span>Photo</span>
+                    </button>
+                    <div class="pointer-events-none hidden group-hover/photo:block absolute right-0 bottom-full mb-2 z-50 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl">
+                        <img src="${item.photoUrl}" alt="${item.title}" class="h-32 w-full rounded-lg object-cover bg-muted">
+                    </div>
+               </div>`
+            : `<span class="shrink-0 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>No photo</span>
+               </span>`;
 
         card.innerHTML = `
-            ${thumbHtml}
-            <div class="min-w-0 flex-1 space-y-0.5">
-                <div class="flex items-center justify-between gap-2">
+            <a href="${item.detailUrl}" class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2">
                     <p class="truncate text-xs font-semibold text-foreground group-hover:underline">${item.title}</p>
                     <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${item.itemType === 'found' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">${item.itemType.toUpperCase()}</span>
                 </div>
-                <p class="truncate text-[11px] text-muted-foreground">${item.location} &middot; ${dateLabel}</p>
-                <div class="truncate">${badgeHtml}</div>
-            </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    ${catPill}
+                    <span class="truncate">${item.location} &middot; ${dateLabel}</span>
+                </div>
+            </a>
+            ${photoActionHtml}
         `;
+
+        const previewBtn = card.querySelector('.attachment-preview-btn');
+        if (previewBtn) {
+            previewBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openAttachmentCard(item);
+            });
+        }
+
         listEl.appendChild(card);
     });
 }
