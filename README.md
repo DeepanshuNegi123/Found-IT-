@@ -1,6 +1,6 @@
 # FoundIt — Campus Lost & Found Platform
 
-**FoundIt** is a Django-based campus lost-and-found platform built with **privacy-first ownership verification**, **automatic EXIF GPS sanitization**, and a **supervised 6-digit OTP custody handover workflow**.
+**FoundIt** is a mobile-responsive Django campus lost-and-found platform built with **privacy-first ownership verification**, **automatic EXIF GPS sanitization**, and a **supervised 6-digit OTP custody handover workflow**.
 
 ---
 
@@ -14,99 +14,47 @@
   - Security officers review claims in the Custody Queue (`/custody/security/queue/`).
   - Approved claims generate a 6-digit pickup OTP verified in person via a shadcn-style `InputOTP` interface.
 - **Owner Experience Feedback:** After a completed handover, owners can submit a 1–5 star rating and review from **My Activity & OTPs** (`/accounts/my-activity/`).
-- **Responsive UI & Dark Mode:**
+- **Mobile-First Responsive UI & Dark Mode:**
   - Collapsible sidebar with animated toggle, `⌘K` / `Ctrl+K` Command Palette, and persistent Dark / Light theme toggle.
-  - Mobile-first layouts across the board, detail view, activity portal, and security desk.
+  - Mobile card views for audit logs and responsive forms across all devices.
 - **PostgreSQL (Neon) + SQLite Fallback:** Reads `DATABASE_URL` from `.env` using `psycopg` v3, or falls back to local `db.sqlite3` when `DATABASE_URL` is unset.
 
 ---
 
-## Tech Stack
-
-- **Backend:** Python 3, Django 6.1, `psycopg[binary]` (PostgreSQL), `Pillow` (image processing & EXIF stripping)
-- **Frontend:** Django Templates, Tailwind CSS (CDN), shadcn-inspired UI components, vanilla JavaScript
-- **Database:** PostgreSQL (Neon) / SQLite
-
----
-
-## Project Structure
-
-```text
-Found-IT-/
-├── accounts/              # CustomUser (student / security / admin roles), auth, My Activity
-├── items/                 # Item, Category, PrivateDetail, Public Board, Report, Matcher
-├── custody/               # Claim, HandoverRecord, OTP verification, Owner feedback
-├── templates/             # Responsive Tailwind templates & reusable includes
-│   ├── base.html
-│   ├── includes/
-│   ├── accounts/
-│   ├── items/
-│   └── custody/
-├── foundit/               # Django project settings & root URL configuration
-├── .env.example           # Sample environment variables
-├── README_POSTGRES.md     # Neon PostgreSQL setup guide
-├── requirements.txt       # Python dependencies
-└── manage.py
-```
-
----
-
-## Getting Started
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/DeepanshuNegi123/Found-IT-.git
-cd Found-IT-
-```
-
-### 2. Install Dependencies
+## Local Development
 
 ```powershell
+git clone https://github.com/DeepanshuNegi123/Found-IT-.git
+cd Found-IT-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-### 3. Configure Environment Variables (Optional for PostgreSQL)
-
-Copy `.env.example` to `.env` and set your Neon PostgreSQL `DATABASE_URL` (see [README_POSTGRES.md](README_POSTGRES.md) for details). If omitted, Django uses local SQLite (`db.sqlite3`).
-
-```powershell
-Copy-Item .env.example .env
-```
-
-### 4. Apply Migrations & Seed Demo Data
-
-```powershell
+Copy-Item .env.example .env   # Optional: paste Neon DATABASE_URL
 python manage.py migrate
 python manage.py seed_data
-```
-
-### 5. Run the Development Server
-
-```powershell
 python manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000/** in your browser.
-
 ---
 
-## Key Routes
+## Production Deployment (Railway / PythonAnywhere / Docker)
 
-| Route | Description |
-|---|---|
-| `/` | Public Lost & Found Board + Attachments Calendar |
-| `/report/` | Report a Lost or Found Item |
-| `/accounts/login/` | Sign In |
-| `/accounts/register/` | Create Campus Account |
-| `/accounts/my-activity/` | Track Claims, Pickup OTPs, Reports & Handover Feedback |
-| `/custody/security/queue/` | Security Officer Custody & OTP Handover Desk |
-| `/admin/` | Django Admin Console |
+### Option A: Railway (Fastest HTTPS URL for Mobile)
+1. Go to <https://railway.app> → **New Project** → **Deploy from GitHub repo** → select `DeepanshuNegi123/Found-IT-` (branch `feature/your-feature`).
+2. Add environment variables in Railway **Variables**:
+   - `DATABASE_URL` = your Neon PostgreSQL connection string (`postgresql://...?sslmode=require`)
+   - `SECRET_KEY` = a strong random string
+   - `DEBUG` = `False`
+3. Railway automatically detects the `Procfile` / `Dockerfile`, runs migrations + `collectstatic`, and gives you a live `https://...up.railway.app` URL that works on any mobile browser.
 
----
+### Option B: PythonAnywhere (Free Tier)
+1. Upload/clone the repo on <https://www.pythonanywhere.com>, create a virtualenv, and run `pip install -r requirements.txt`.
+2. Set `DATABASE_URL`, `SECRET_KEY`, `DEBUG=False` in `.env`.
+3. Run `python manage.py migrate` and `python manage.py collectstatic`.
+4. Point the WSGI config to `foundit.wsgi.application` and map `/static/` to `staticfiles/` and `/media/` to `media/`.
 
-## License & Credits
-
-- UI micro-interactions adapted from [Uiverse.io](https://uiverse.io) with MIT attribution comments preserved in template source files.
+### Option C: Docker / VPS
+```bash
+docker build -t foundit .
+docker run -p 8000:8000 -e DATABASE_URL="postgresql://..." -e SECRET_KEY="..." -e DEBUG=False foundit
+```

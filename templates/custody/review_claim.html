@@ -2,14 +2,18 @@
 
 {% block title %}Review Claim #{{ claim.id }} - FoundIt Security{% endblock %}
 
-{% block breadcrumb %}Security Desk / Review Claim #{{ claim.id }}{% endblock %}
+{% block breadcrumb %}{% if from_admin %}Admin Panel{% else %}Security Desk{% endif %} / Review Claim #{{ claim.id }}{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
 
     <!-- Breadcrumb -->
     <nav class="text-xs text-muted-foreground flex items-center gap-1.5">
-        <a href="{% url 'security_queue' %}" class="hover:text-foreground transition">Security Desk</a>
+        {% if from_admin %}
+            <a href="{% url 'admin_verification_panel' %}" class="hover:text-foreground transition">Admin Panel</a>
+        {% else %}
+            <a href="{% url 'security_queue' %}" class="hover:text-foreground transition">Security Desk</a>
+        {% endif %}
         <span>/</span>
         <span class="text-foreground font-medium">Review Claim #{{ claim.id }}</span>
     </nav>
@@ -104,6 +108,7 @@
 
         <form method="POST" class="space-y-4 shadcn-form">
             {% csrf_token %}
+            {% if from_admin %}<input type="hidden" name="next" value="admin" />{% endif %}
 
             <div class="grid gap-1.5">
                 <label class="text-xs font-medium text-foreground">Assessment Notes (Optional)</label>

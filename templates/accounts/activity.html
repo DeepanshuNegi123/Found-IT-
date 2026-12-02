@@ -200,26 +200,52 @@
                         </div>
 
                         {% if claim.status == 'APPROVED' and claim.handover %}
-                            <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-center space-y-2">
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 block">
-                                    Ready for Pickup &middot; Present This OTP
-                                </span>
-                                <div class="flex flex-wrap items-center justify-center gap-2">
-                                    <span class="text-2xl sm:text-3xl font-extrabold tracking-widest text-emerald-800 font-mono">
-                                        {{ claim.handover.otp_code }}
+                            <div class="space-y-3">
+                                <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-center space-y-2">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 block">
+                                        {% if claim.item.reported_by.is_security_officer %}
+                                            Security Desk Pickup &middot; Present This OTP
+                                        {% else %}
+                                            Direct Student Handover &middot; Share This OTP With Finder
+                                        {% endif %}
                                     </span>
-                                    <button type="button"
-                                            onclick="navigator.clipboard?.writeText('{{ claim.handover.otp_code }}'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500)"
-                                            class="rounded border border-emerald-300 bg-white px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 transition">
-                                        Copy
-                                    </button>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                        <span class="text-2xl sm:text-3xl font-extrabold tracking-widest text-emerald-800 font-mono">
+                                            {{ claim.handover.otp_code }}
+                                        </span>
+                                        <button type="button"
+                                                onclick="navigator.clipboard?.writeText('{{ claim.handover.otp_code }}'); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500)"
+                                                class="rounded border border-emerald-300 bg-white px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 transition">
+                                            Copy
+                                        </button>
+                                    </div>
+                                    {% if claim.item.reported_by.is_security_officer %}
+                                        <p class="text-xs text-emerald-900">
+                                            <strong>Custody Desk:</strong> {{ claim.handover.custody_location }}
+                                        </p>
+                                        <p class="text-[11px] text-emerald-700">
+                                            Bring your student/staff ID. Security will verify this OTP to release your item.
+                                        </p>
+                                    {% else %}
+                                        <p class="text-[11px] text-emerald-700">
+                                            Meet the finder directly on campus and share this OTP when you receive your item.
+                                        </p>
+                                    {% endif %}
                                 </div>
-                                <p class="text-xs text-emerald-900">
-                                    <strong>Custody Desk:</strong> {{ claim.handover.custody_location }}
-                                </p>
-                                <p class="text-[11px] text-emerald-700">
-                                    Bring your student/staff ID. Security will verify this OTP to release your item.
-                                </p>
+
+                                {% if not claim.item.reported_by.is_security_officer %}
+                                    <div class="rounded-lg border border-sky-200 bg-sky-50/70 p-3.5 text-xs space-y-1.5">
+                                        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-900">
+                                            Finder Contact Details (Verified)
+                                        </p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sky-950">
+                                            <p><strong>Student:</strong> {{ claim.item.reported_by.get_full_name|default:claim.item.reported_by.username }} (@{{ claim.item.reported_by.username }})</p>
+                                            <p><strong>Campus ID:</strong> {{ claim.item.reported_by.campus_id|default:"Not provided" }}</p>
+                                            <p><strong>Phone:</strong> {{ claim.item.reported_by.phone|default:"Not provided" }}</p>
+                                            <p><strong>Email:</strong> {{ claim.item.reported_by.email|default:"Not provided" }}</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
                             </div>
                         {% elif claim.status == 'PENDING' %}
                             <div class="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-900">
@@ -353,6 +379,27 @@
                             <p class="text-xs text-muted-foreground">
                                 {{ item.location.name }} &middot; Incident: {{ item.date_lost_or_found|date:"M d, Y" }}
                             </p>
+
+                            {% for c in item.claims.all %}
+                                {% if c.status == 'APPROVED' and c.handover and not c.handover.is_verified %}
+                                    <div class="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="font-semibold text-emerald-900">
+                                                Owner Verified: {{ c.claimant.get_full_name|default:c.claimant.username }}
+                                                {% if c.claimant.phone %} &middot; {{ c.claimant.phone }}{% endif %}
+                                                {% if c.claimant.email %} &middot; {{ c.claimant.email }}{% endif %}
+                                            </span>
+                                            <a href="{% url 'student_verify_handover_otp' c.handover.id %}"
+                                               class="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 transition">
+                                                Verify Pickup OTP &rarr;
+                                            </a>
+                                        </div>
+                                        <p class="text-[11px] text-emerald-800">
+                                            Ask the owner for their 6-digit OTP when handing the item over directly.
+                                        </p>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
                         </div>
 
                         <div class="flex items-center justify-end gap-2 w-full sm:w-auto sm:self-center">
