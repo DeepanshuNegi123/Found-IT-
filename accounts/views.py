@@ -54,8 +54,17 @@ def logout_view(request):
 def my_activity_view(request):
     """Dashboard showing user's own lost/found reports and claim statuses with active OTPs."""
     user = request.user
-    my_reports = Item.objects.filter(reported_by=user).order_by('-created_at')
-    my_claims = Claim.objects.filter(claimant=user).select_related('item', 'handover').order_by('-created_at')
+    my_reports = (
+        Item.objects.filter(reported_by=user)
+        .select_related('category', 'location')
+        .prefetch_related('claims__claimant', 'claims__handover')
+        .order_by('-created_at')
+    )
+    my_claims = (
+        Claim.objects.filter(claimant=user)
+        .select_related('item', 'item__category', 'item__location', 'item__reported_by', 'handover')
+        .order_by('-created_at')
+    )
 
     return render(request, 'accounts/activity.html', {
         'my_reports': my_reports,

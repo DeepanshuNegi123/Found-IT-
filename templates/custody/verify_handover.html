@@ -2,16 +2,22 @@
 
 {% block title %}Verify Handover OTP - FoundIt Security{% endblock %}
 
-{% block breadcrumb %}Security Desk / Verify Handover OTP{% endblock %}
+{% block breadcrumb %}{% if is_student_handover %}My Activity / Direct Student Handover{% else %}Security Desk / Verify Handover OTP{% endif %}{% endblock %}
 
 {% block content %}
 <div class="max-w-xl mx-auto space-y-6">
 
     <!-- Breadcrumb -->
     <nav class="text-xs text-muted-foreground flex items-center gap-1.5">
-        <a href="{% url 'security_queue' %}" class="hover:text-foreground transition">Security Desk</a>
-        <span>/</span>
-        <span class="text-foreground font-medium">Supervised Handover Verification</span>
+        {% if is_student_handover %}
+            <a href="{% url 'my_activity' %}" class="hover:text-foreground transition">My Activity</a>
+            <span>/</span>
+            <span class="text-foreground font-medium">Direct Student Handover Verification</span>
+        {% else %}
+            <a href="{% url 'security_queue' %}" class="hover:text-foreground transition">Security Desk</a>
+            <span>/</span>
+            <span class="text-foreground font-medium">Supervised Handover Verification</span>
+        {% endif %}
     </nav>
 
     <div class="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
