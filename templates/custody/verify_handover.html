@@ -47,12 +47,59 @@
         <form method="POST" class="space-y-4 shadcn-form">
             {% csrf_token %}
 
-            <div class="grid gap-1.5">
+            <div class="grid gap-2">
                 <label class="text-xs font-semibold uppercase tracking-wider text-center text-foreground">
                     Enter Claimant&apos;s 6-Digit OTP
                 </label>
-                {{ form.otp_code }}
-                <span class="text-[11px] text-muted-foreground text-center">Found in the student&apos;s &ldquo;My Activity&rdquo; portal</span>
+
+                <!-- Hidden Django input synced with shadcn InputOTP slots -->
+                <div class="sr-only" id="djangoOtpWrapper">
+                    {{ form.otp_code }}
+                </div>
+
+                <!-- shadcn InputOTP (3 + Separator + 3) -->
+                <div id="shadcnInputOtp"
+                     class="flex items-center justify-center gap-2 py-1"
+                     role="group"
+                     aria-label="6-digit OTP input">
+                    <!-- InputOTPGroup 1 (slots 0-2) -->
+                    <div class="flex items-center">
+                        <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" data-otp-slot="0" aria-label="OTP digit 1"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative h-11 w-10 sm:h-12 sm:w-11 rounded-l-md border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                        <input type="text" inputmode="numeric" maxlength="1" data-otp-slot="1" aria-label="OTP digit 2"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative -ml-px h-11 w-10 sm:h-12 sm:w-11 border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                        <input type="text" inputmode="numeric" maxlength="1" data-otp-slot="2" aria-label="OTP digit 3"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative -ml-px h-11 w-10 sm:h-12 sm:w-11 rounded-r-md border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                    </div>
+
+                    <!-- InputOTPSeparator -->
+                    <div role="separator" class="text-muted-foreground select-none px-0.5">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </div>
+
+                    <!-- InputOTPGroup 2 (slots 3-5) -->
+                    <div class="flex items-center">
+                        <input type="text" inputmode="numeric" maxlength="1" data-otp-slot="3" aria-label="OTP digit 4"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative h-11 w-10 sm:h-12 sm:w-11 rounded-l-md border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                        <input type="text" inputmode="numeric" maxlength="1" data-otp-slot="4" aria-label="OTP digit 5"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative -ml-px h-11 w-10 sm:h-12 sm:w-11 border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                        <input type="text" inputmode="numeric" maxlength="1" data-otp-slot="5" aria-label="OTP digit 6"
+                               {% if form.otp_code.errors %}aria-invalid="true"{% endif %}
+                               class="otp-slot relative -ml-px h-11 w-10 sm:h-12 sm:w-11 rounded-r-md border border-input bg-background text-center font-mono text-lg font-bold text-foreground shadow-xs transition focus:z-10 focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-destructive/30" />
+                    </div>
+                </div>
+
+                {% if form.otp_code.errors %}
+                    <div class="text-xs text-destructive text-center font-medium">
+                        {{ form.otp_code.errors.0 }}
+                    </div>
+                {% endif %}
+                <span class="text-[11px] text-muted-foreground text-center">Supports paste (e.g. 123456) &middot; Found in the student&apos;s &ldquo;My Activity&rdquo; portal</span>
             </div>
 
             <div class="pt-2 space-y-3">
@@ -76,4 +123,86 @@
     </div>
 
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const hiddenInput = document.querySelector('#djangoOtpWrapper input');
+    const slots = Array.from(document.querySelectorAll('#shadcnInputOtp .otp-slot'));
+    if (!hiddenInput || slots.length === 0) return;
+
+    // Remove .shadcn-form full-width padding overrides on OTP slots
+    slots.forEach(s => {
+        s.style.padding = '0';
+        s.style.width = '';
+    });
+
+    function syncToDjango() {
+        hiddenInput.value = slots.map(s => s.value).join('');
+    }
+
+    // Pre-fill if Django re-rendered with an existing value
+    if (hiddenInput.value) {
+        const digits = hiddenInput.value.replace(/\D/g, '').slice(0, slots.length);
+        digits.split('').forEach((d, idx) => {
+            if (slots[idx]) slots[idx].value = d;
+        });
+    }
+
+    slots.forEach((slot, idx) => {
+        slot.addEventListener('focus', () => slot.select());
+
+        slot.addEventListener('input', (e) => {
+            const cleaned = (e.target.value || '').replace(/\D/g, '');
+            if (cleaned.length > 1) {
+                // Handle autofill / multi-char input
+                cleaned.slice(0, slots.length - idx).split('').forEach((ch, offset) => {
+                    if (slots[idx + offset]) slots[idx + offset].value = ch;
+                });
+                const nextIdx = Math.min(idx + cleaned.length, slots.length - 1);
+                slots[nextIdx].focus();
+            } else {
+                slot.value = cleaned;
+                if (cleaned && idx < slots.length - 1) {
+                    slots[idx + 1].focus();
+                }
+            }
+            syncToDjango();
+        });
+
+        slot.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace') {
+                if (!slot.value && idx > 0) {
+                    slots[idx - 1].value = '';
+                    slots[idx - 1].focus();
+                    syncToDjango();
+                    e.preventDefault();
+                } else {
+                    setTimeout(syncToDjango, 0);
+                }
+            } else if (e.key === 'ArrowLeft' && idx > 0) {
+                e.preventDefault();
+                slots[idx - 1].focus();
+            } else if (e.key === 'ArrowRight' && idx < slots.length - 1) {
+                e.preventDefault();
+                slots[idx + 1].focus();
+            }
+        });
+
+        slot.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+            const digits = pasted.replace(/\D/g, '').slice(0, slots.length);
+            if (!digits) return;
+            digits.split('').forEach((d, i) => {
+                if (slots[i]) slots[i].value = d;
+            });
+            const focusIdx = Math.min(digits.length, slots.length - 1);
+            slots[focusIdx].focus();
+            syncToDjango();
+        });
+    });
+});
+</script>
 {% endblock %}

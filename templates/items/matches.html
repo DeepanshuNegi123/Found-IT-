@@ -31,9 +31,10 @@
         <div class="space-y-1">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Your Report</span>
             <h2 class="text-base font-semibold text-foreground">{{ item.title }}</h2>
-            <p class="text-xs text-muted-foreground">
-                {{ item.category.icon }} {{ item.category.name }} &middot; {{ item.location.name }} &middot; {{ item.date_lost_or_found|date:"M d, Y" }}
-            </p>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground pt-0.5">
+                {% include 'includes/category_badge.html' with category=item.category %}
+                <span>&middot; {{ item.location.name }} &middot; {{ item.date_lost_or_found|date:"M d, Y" }}</span>
+            </div>
         </div>
         <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold self-start sm:self-auto
             {% if item.item_type == 'found' %} bg-emerald-100 text-emerald-900 {% else %} bg-rose-100 text-rose-900 {% endif %}">
