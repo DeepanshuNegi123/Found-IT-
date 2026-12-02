@@ -55,6 +55,8 @@ ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '*').split('
 
 _csrf_env = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_env.split(',') if o.strip()] or [
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
     'https://*.up.railway.app',
     'https://*.fly.dev',
     'https://*.pythonanywhere.com',
